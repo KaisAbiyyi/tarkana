@@ -15,10 +15,10 @@ jobs:
         run: |
           response=$(curl -fsS --retry 2 --retry-delay 5 --max-time 30 \
             https://nlhqorniufcdbyzuoqgq.supabase.co/functions/v1/health-check)
-          echo "$response" | grep -q '"status":"ok"'
+          echo "$response" | jq -e '.status == "ok"'
 
       - name: Verify Production Web Health
         run: |
           response=$(curl -fsS --retry 2 --retry-delay 5 --max-time 30 \
             https://tarkana.vercel.app/api/health)
-          echo "$response" | grep -q '"database":"reachable"'
+          echo "$response" | jq -e '.status == "ok" and .database == "reachable"'
