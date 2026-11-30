@@ -119,3 +119,29 @@ If a migration encounters an error during execution:
 2. Review the error details logged by `scripts/migrate-production.mjs`.
 3. Revert unapplied entries in `drizzle/meta/_journal.json` if necessary.
 4. If a partial DDL occurred prior to a failure, apply the compensatory rollback script manually via Supabase SQL Editor before re-triggering the workflow.
+
+---
+
+## 6. WP02 production recovery record (2026-11-28)
+
+- **Project**: Supabase project `nlhqorniufcdbyzuoqgq` restored to `ACTIVE_HEALTHY`.
+- **Recovery method**: Schema recovery plus RLS hardening was applied manually by the owner via the Supabase SQL Editor, as one atomic script.
+- **Reproducibility limitation**: The exact script was not archived in the repository. This recovery is therefore not byte-reproducible from the repo.
+- **Post-recovery state**:
+  - `drizzle.__drizzle_migrations` showed 15 of 15 rows matching migrations `0000` through `0014`.
+  - 19 of 19 public tables had `rowsecurity = true`.
+- **Re-check queries**:
+
+  ```sql
+  -- Expect 15 (migrations 0000 through 0014)
+  select count(*) from drizzle.__drizzle_migrations;
+
+  -- Expect rls_enabled = total = 19
+  select count(*) filter (where rowsecurity) as rls_enabled,
+         count(*) as total
+  from pg_tables
+  where schemaname = 'public';
+  ```
+
+- **Evidence**: GitHub Issue #65, receipt comment.
+- **Follow-up**: Future production schema changes must go through `scripts/migrate-production.mjs` or a reviewed migration. Ad-hoc SQL Editor runs against production are not an acceptable path for schema changes.
