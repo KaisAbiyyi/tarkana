@@ -1,24 +1,83 @@
-name: Keep Supabase Awake
+name: Tarkana Production Health
 
 on:
   schedule:
-    - cron: "0 1 * * *"
+    - cron: '5,20,35,50 * * * *'
   workflow_dispatch:
+    inputs:
+      synthetic_failure:
+        description: 'Send a synthetic GitHub alert without probing production'
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 
-jobs:
-  ping:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Ping Supabase Edge Health Check
-        run: |
-          response=$(curl -fsS --retry 2 --retry-delay 5 --max-time 30 \
-            https://nlhqorniufcdbyzuoqgq.supabase.co/functions/v1/health-check)
-          echo "$response" | jq -e '.status == "ok"'
+concurrency:
+  group: production-health-${{ github.ref }}-${{ inputs.synthetic_failure || false }}
+  cancel-in-progress: false
 
-      - name: Verify Production Web Health
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      failed_targets: ${{ steps.health.outputs.failed_targets }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Probe production endpoints
+        id: health
+        env:
+          SYNTHETIC_FAILURE: ${{ inputs.synthetic_failure || false }}
+        run: node scripts/health-probes.mjs
+
+  alert:
+    needs: probe
+    if: >-
+      ${{ !cancelled() && needs.probe.result == 'failure' && needs.probe.outputs.failed_targets != '' &&
+      (github.ref_name == github.event.repository.default_branch ||
+      (github.event_name == 'workflow_dispatch' && inputs.synthetic_failure)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    steps:
+      - name: Deliver health alert to GitHub Issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED_TARGETS: ${{ needs.probe.outputs.failed_targets }}
+          SYNTHETIC_FAILURE: ${{ inputs.synthetic_failure || false }}
         run: |
-          response=$(curl -fsS --retry 2 --retry-delay 5 --max-time 30 \
-            https://tarkana.vercel.app/api/health)
-          echo "$response" | jq -e '.status == "ok" and .database == "reachable"'
+          title='Tarkana production health probe failure'
+          if [[ "$SYNTHETIC_FAILURE" == 'true' ]]; then
+            title='[Synthetic] Tarkana health probe failure'
+          else
+            existing=$(gh api --paginate \
+              "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+              --jq '.[] | select(.pull_request == null and .title == "Tarkana production health probe failure") | .number')
+            if [[ -n "$existing" ]]; then
+              echo 'A production health incident is already open.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          body=$(printf 'Probe failures: %s\n\nSynthetic: %s\n\n[Workflow run](%s)\n' \
+            "$FAILED_TARGETS" "$SYNTHETIC_FAILURE" "$run_url")
+          issue=$(gh api --method POST "repos/$GITHUB_REPOSITORY/issues" \
+            -f title="$title" -f body="$body" --jq '.number')
+          printf 'Alert delivered to [issue #%s](%s/%s/issues/%s).\n' \
+            "$issue" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$issue" >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$SYNTHETIC_FAILURE" == 'true' ]]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$issue" -f state=closed --silent
+          fi

@@ -2,11 +2,11 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getDb } from '$lib/server/db';
 import { sql } from 'drizzle-orm';
-import { logger } from '$lib/server/observability/logger';
+import { recordApiError } from '$lib/server/observability/request-telemetry';
 
 const APP_VERSION = '0.1.0-beta.2';
 
-export const GET: RequestHandler = async () => {
+export const GET: RequestHandler = async ({ locals }) => {
 	const timestamp = new Date().toISOString();
 
 	try {
@@ -23,7 +23,7 @@ export const GET: RequestHandler = async () => {
 			{ status: 200 }
 		);
 	} catch (error) {
-		logger.error('Health check database ping failed', error);
+		recordApiError('api.health.database', '/api/health', locals.requestId, error);
 		return json(
 			{
 				status: 'error',

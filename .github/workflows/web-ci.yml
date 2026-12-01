@@ -59,6 +59,9 @@ jobs:
       - name: Run linting
         run: npm run lint
 
+      - name: Test production health probes
+        run: node --test scripts/health-probes.test.mjs
+
       - name: Run database migrations against test DB
         run: npm run db:migrate
 
