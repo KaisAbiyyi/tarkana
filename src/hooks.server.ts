@@ -1,13 +1,13 @@
 import { createServerClient } from '@supabase/ssr';
 import type { CookieOptions } from '@supabase/ssr';
-import type { Handle } from '@sveltejs/kit';
+import type { Handle, HandleServerError } from '@sveltejs/kit';
 import { createRequestAuthAccessors } from '$lib/server/auth/request-auth';
 import { loadServerEnv } from '$lib/server/config/env';
-import { logger } from '$lib/server/observability/logger';
+import { recordApiResponse, resolveRequestId } from '$lib/server/observability/request-telemetry';
 import { getTextDirection, LOCALE_COOKIE, resolveLocale } from '$lib/i18n';
 
 export const handle: Handle = async ({ event, resolve }) => {
-	const requestId = event.request.headers.get('x-request-id') || crypto.randomUUID();
+	const requestId = resolveRequestId(event.request.headers.get('x-request-id'));
 	event.locals.requestId = requestId;
 
 	const startTime = performance.now();
@@ -63,16 +63,18 @@ export const handle: Handle = async ({ event, resolve }) => {
 	);
 	response.headers.set('X-Request-Id', requestId);
 
-	const durationMs = Math.round(performance.now() - startTime);
-	if (event.url.pathname.startsWith('/api')) {
-		logger.info(`${event.request.method} ${event.url.pathname} ${response.status}`, {
-			requestId,
-			path: event.url.pathname,
-			method: event.request.method,
-			status: response.status,
-			durationMs
-		});
-	}
+	recordApiResponse({
+		routeId: event.route.id,
+		requestId,
+		method: event.request.method,
+		status: response.status,
+		durationMs: performance.now() - startTime
+	});
 
 	return response;
+};
+
+export const handleError: HandleServerError = ({ error, event, message }) => {
+	if (!event.route.id?.startsWith('/api/')) console.error(error);
+	return { message };
 };

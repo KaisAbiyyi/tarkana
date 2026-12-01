@@ -30,7 +30,29 @@ This runbook outlines operational procedures and recovery steps for common produ
     "timestamp": "2026-09-20T12:00:00.000Z"
   }
   ```
-- **If 503 is returned**: The backend server is running but cannot query PostgreSQL (`SELECT 1` timed out or failed). The response will be `{"status":"degraded","database":"unreachable","version":"0.1.0-beta.2","timestamp":"..."}` without internal connection strings or error trace leak.
+- **If 503 is returned**: The backend could not complete its `SELECT 1` PostgreSQL query. The response contains `status: error` and `database: unreachable`.
+
+### Production health probes and alerts
+
+The `Tarkana Production Health` workflow in `.github/workflows/keepalive.yml` probes both production URLs every 15 minutes on the default branch and also accepts manual runs. GitHub may delay scheduled runs. Check Actions for the most recent completed run when investigating missing samples.
+
+| Target | Healthy response |
+| --- | --- |
+| `https://tarkana.vercel.app/api/health` | HTTP 200, `status: ok`, `database: reachable` |
+| `https://nlhqorniufcdbyzuoqgq.supabase.co/functions/v1/health-check` | HTTP 200, `status: ok` |
+
+Each target has an eight-second timeout and one retry after a one-second delay. The workflow logs the final HTTP status, elapsed time for the final attempt, outcome and a valid correlation ID when present. Probe output excludes response bodies and exception details.
+
+- **Real failure.** The alert job opens a `Tarkana production health probe failure` GitHub issue on the default branch. Subsequent failed runs leave the existing bot-owned open incident in place. Keep the incident open while investigating and close it after a successful live rerun and review. Watch **Issues** on the repository to receive GitHub notifications.
+- **Synthetic verification.** In Actions, select `Tarkana Production Health`, choose a ref containing the workflow, and run with `synthetic_failure` enabled. It substitutes a 503 response for the web probe without making requests to production. The run is expected to report failure. Verify that its alert job succeeds and links to a GitHub issue titled `[Synthetic] Tarkana health probe failure`. The job closes the synthetic issue after creating it. Record the issue URL, run URL, ref and commit. A failed probe alone is insufficient proof of delivery.
+
+### Challenge request latency and server errors
+
+In Vercel Logs, select **Production** and a bounded UTC window. Search application messages for `api.request`. Each event contains the route template, HTTP method, status, server duration in milliseconds, and the `x-request-id` returned to the caller. Invalid inbound correlation IDs receive a generated ID. Paths use route templates without dynamic values or query strings. Statuses `500`–`599` use the error level. The telemetry event excludes identities, bodies, cookies, authorization headers, and exception details. [Vercel Runtime Logs](https://vercel.com/docs/logs/runtime)
+
+For each of `/api/challenge/start`, `/api/challenge/active`, `/api/challenge/submit`, `/api/challenge/finish`, `/api/challenge/daily/status`, and `/api/challenge/daily/start`, report the UTC window, request count, p50 and p95 of `durationMs`, and `5xx count / total requests`. Treat `400`, `401`, and `409` as client outcomes and count them separately. For an empty window record `NO_DATA`.
+
+Synthetic probes and smoke tests confirm that monitoring works and can diagnose individual requests with matching correlation IDs. Use production gameplay traffic and its sample size for a latency or error-rate baseline. Exclude known smoke windows or individual request IDs from that baseline.
 
 ---
 

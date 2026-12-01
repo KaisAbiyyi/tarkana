@@ -2,7 +2,6 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getDb } from '$lib/server/db';
 import { sql } from 'drizzle-orm';
-import { logger } from '$lib/server/observability/logger';
 
 const APP_VERSION = '0.1.0-beta.2';
 
@@ -22,8 +21,7 @@ export const GET: RequestHandler = async () => {
 			},
 			{ status: 200 }
 		);
-	} catch (error) {
-		logger.error('Health check database ping failed', error);
+	} catch {
 		return json(
 			{
 				status: 'error',
