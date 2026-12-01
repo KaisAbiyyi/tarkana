@@ -36,6 +36,8 @@ This runbook outlines operational procedures and recovery steps for common produ
 
 The `Tarkana Production Health` workflow in `.github/workflows/keepalive.yml` probes both production URLs every 15 minutes on the default branch and also accepts manual runs. GitHub may delay scheduled runs. Check Actions for the most recent completed run when investigating missing samples.
 
+GitHub disables schedules in public repositories after 60 days of inactivity. If runs stop, check that the workflow is enabled. An Actions setup failure can also end a run before there is a probe result or an incident issue. [GitHub Actions schedule behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+
 | Target | Healthy response |
 | --- | --- |
 | `https://tarkana.vercel.app/api/health` | HTTP 200, `status: ok`, `database: reachable` |
@@ -49,6 +51,8 @@ Each target has an eight-second timeout and one retry after a one-second delay. 
 ### Challenge request latency and server errors
 
 In Vercel Logs, select **Production** and a bounded UTC window. Search application messages for `api.request`. Each event contains the route template, HTTP method, status, server duration in milliseconds, and the `x-request-id` returned to the caller. Invalid inbound correlation IDs receive a generated ID. Paths use route templates without dynamic values or query strings. Statuses `500`–`599` use the error level. The telemetry event excludes identities, bodies, cookies, authorization headers, and exception details. [Vercel Runtime Logs](https://vercel.com/docs/logs/runtime)
+
+For a 5xx entry, search the same `requestId` for `api.unhandled` or `api.health.database`. These diagnostics record a recognized error class and, when available, a PostgreSQL SQLSTATE or known connection code. Raw messages, stack traces, queries and parameters stay out of these events.
 
 For each of `/api/challenge/start`, `/api/challenge/active`, `/api/challenge/submit`, `/api/challenge/finish`, `/api/challenge/daily/status`, and `/api/challenge/daily/start`, report the UTC window, request count, p50 and p95 of `durationMs`, and `5xx count / total requests`. Treat `400`, `401`, and `409` as client outcomes and count them separately. For an empty window record `NO_DATA`.
 

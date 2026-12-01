@@ -3,7 +3,11 @@ import type { CookieOptions } from '@supabase/ssr';
 import type { Handle, HandleServerError } from '@sveltejs/kit';
 import { createRequestAuthAccessors } from '$lib/server/auth/request-auth';
 import { loadServerEnv } from '$lib/server/config/env';
-import { recordApiResponse, resolveRequestId } from '$lib/server/observability/request-telemetry';
+import {
+	recordApiError,
+	recordApiResponse,
+	resolveRequestId
+} from '$lib/server/observability/request-telemetry';
 import { getTextDirection, LOCALE_COOKIE, resolveLocale } from '$lib/i18n';
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -75,6 +79,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 };
 
 export const handleError: HandleServerError = ({ error, event, message }) => {
-	if (!event.route.id?.startsWith('/api/')) console.error(error);
+	const path = event.route.id;
+	if (path?.startsWith('/api/')) {
+		recordApiError('api.unhandled', path, event.locals.requestId, error);
+	} else console.error(error);
 	return { message };
 };
