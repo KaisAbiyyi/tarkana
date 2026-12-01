@@ -129,18 +129,21 @@ If a migration encounters an error during execution:
 - **Reproducibility limitation**: The exact script was not archived in the repository. This recovery is therefore not byte-reproducible from the repo.
 - **Post-recovery state**:
   - `drizzle.__drizzle_migrations` showed 15 of 15 rows matching migrations `0000` through `0014`.
-  - 19 of 19 public tables had `rowsecurity = true`.
+  - All 18 tables in `public` and `drizzle.__drizzle_migrations` (1 of 1 in `drizzle`) had `rowsecurity = true`. Across both schemas, RLS was enabled on 19 of 19 tables.
 - **Re-check queries**:
 
   ```sql
   -- Expect 15 (migrations 0000 through 0014)
   select count(*) from drizzle.__drizzle_migrations;
 
-  -- Expect rls_enabled = total = 19
-  select count(*) filter (where rowsecurity) as rls_enabled,
+  -- Expect rls_enabled = total: 18 for public and 1 for drizzle
+  select schemaname,
+         count(*) filter (where rowsecurity) as rls_enabled,
          count(*) as total
   from pg_tables
-  where schemaname = 'public';
+  where schemaname in ('public', 'drizzle')
+  group by schemaname
+  order by schemaname;
   ```
 
 - **Evidence**: GitHub Issue #65, receipt comment.
