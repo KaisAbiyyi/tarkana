@@ -24,12 +24,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Result review draws symbol-pattern prompts as labelled shape tiles instead of raw tokens, names the shapes in alternating-symbol explanations, and translates stored English number prompts. Chinese and Japanese symbol prompts now render as shapes in the arena too.
 - A question whose timer runs out with nothing selected is now recorded as unanswered (score 0) and the round continues, instead of the submission being rejected. `POST /api/challenge/submit` accepts `selectedAnswer: null` for this and returns `409 time_not_elapsed` while the server clock is still within the limit. A failed submit or finish request now shows an error and can be retried.
+- The declared fonts (Bricolage Grotesque and IBM Plex Sans) are now self-hosted and actually load; the Google Fonts stylesheet was blocked by the Content Security Policy.
 - Memory questions now draw every shape (triangle, hexagon, pentagon and octagon included), show sequence answers and the missing-element sequence as shapes, and name shapes in your language for screen readers.
 - Starting the Daily Challenge now opens the first question directly instead of the unfinished-session dialog; the dialog still appears when you return to an unfinished session.
 - Leaving an unfinished Daily Challenge now warns that discarding it uses up the day’s only attempt and asks for confirmation; a failed discard keeps the dialog open with an error, and the dialog is translated in all locales.
 
 ### Changed
 
+- Run Vercel functions in Singapore (`sin1`), next to the database, instead of the default US East region.
 - Restrict the active question and result review payloads to the fields clients need.
 - Decoupled database migration execution from application build (
   pm run build now runs ite build cleanly). Added explicit
