@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - P0: Idempotent session replay handling and challenge completion verification tests.
 - P0: Standard repository governance: SECURITY.md, CONTRIBUTING.md, .env.example, and MIT LICENSE.
 
+### Fixed
+
+- Leaving an unfinished Daily Challenge now warns that discarding it uses up the day’s only attempt and asks for confirmation; a failed discard keeps the dialog open with an error, and the dialog is translated in all locales.
+
 ### Changed
 
 - Decoupled database migration execution from application build (
