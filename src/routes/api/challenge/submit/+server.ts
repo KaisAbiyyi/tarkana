@@ -30,7 +30,9 @@ export const POST: RequestHandler = async (event) => {
 	}
 };
 
-function parseSelectedAnswer(value: unknown): string {
+function parseSelectedAnswer(value: unknown): string | null {
+	// An explicit null is the no-answer (timed out) signal; a missing field is not.
+	if (value === null) return null;
 	if (typeof value !== 'string' || value.trim().length === 0) {
 		throw new ValidationError('selectedAnswer is required');
 	}

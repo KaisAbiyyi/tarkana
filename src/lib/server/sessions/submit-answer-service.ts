@@ -2,7 +2,14 @@ import type { RequestEvent } from '@sveltejs/kit';
 import { getOptionalProfile } from '$lib/server/auth/guards';
 import { getGuestToken } from '$lib/server/sessions/guest-token';
 import { answersMatch } from '$lib/server/challenge/normalization';
-import { badRequest, conflict, forbidden, notFound, unauthorized } from '$lib/server/errors';
+import {
+	badRequest,
+	conflict,
+	forbidden,
+	notFound,
+	timeNotElapsed,
+	unauthorized
+} from '$lib/server/errors';
 import {
 	createProfileRepository,
 	type ProfileRepository
@@ -12,14 +19,15 @@ import {
 	type SessionRepository
 } from '$lib/server/db/repositories/session-repository';
 import { calculateQuestionScore } from '$lib/server/scoring/scoring';
-import { toActiveQuestionDto } from '$lib/server/sessions/dto';
+import { NO_ANSWER, toActiveQuestionDto } from '$lib/server/sessions/dto';
 import { getAnalyticsService } from '$lib/server/analytics/analytics-service';
 import { getOrSetDistinctId } from '$lib/server/analytics/distinct-id';
 
 export type SubmitAnswerInput = {
 	sessionId: string;
 	sessionQuestionId: string;
-	selectedAnswer: string;
+	/** `null` means the time limit ran out with nothing selected. */
+	selectedAnswer: string | null;
 	timeSpentSeconds: number;
 };
 
@@ -69,7 +77,8 @@ export function createSubmitAnswerService(
 			if (!question || question.sessionId !== session.id) {
 				throw forbidden('Question does not belong to this session');
 			}
-			if (!question.choices.includes(input.selectedAnswer.trim())) {
+			const selectedAnswer = input.selectedAnswer?.trim() ?? null;
+			if (selectedAnswer !== null && !question.choices.includes(selectedAnswer)) {
 				throw badRequest('Selected answer is not one of the question choices');
 			}
 
@@ -90,9 +99,16 @@ export function createSubmitAnswerService(
 				now: now()
 			});
 
+			// Forfeiting is only allowed once the server's own clock says time is up, so it
+			// cannot be used to skip a question.
+			if (selectedAnswer === null && timeSpentSeconds < question.timeLimitSeconds) {
+				throw timeNotElapsed();
+			}
+
 			const isCorrect =
+				selectedAnswer !== null &&
 				timeSpentSeconds < question.timeLimitSeconds &&
-				answersMatch(input.selectedAnswer, question.correctAnswer, {
+				answersMatch(selectedAnswer, question.correctAnswer, {
 					exactSymbols: question.questionType === 'symbol_pattern'
 				});
 			const scoreEarned = calculateQuestionScore({
@@ -106,7 +122,7 @@ export function createSubmitAnswerService(
 				sessionRepository.addAnswer({
 					sessionQuestionId: question.id,
 					userId: profile?.id ?? null,
-					selectedAnswer: input.selectedAnswer.trim(),
+					selectedAnswer: selectedAnswer ?? NO_ANSWER,
 					isCorrect,
 					timeSpentSeconds,
 					scoreEarned
@@ -166,7 +182,7 @@ function resolveServerElapsedSeconds(input: {
 }
 
 function validateInput(input: SubmitAnswerInput): void {
-	if (input.selectedAnswer.trim().length === 0) throw badRequest('selectedAnswer is required');
+	if (input.selectedAnswer?.trim() === '') throw badRequest('selectedAnswer is required');
 	if (!Number.isFinite(input.timeSpentSeconds) || input.timeSpentSeconds < 0) {
 		throw badRequest('timeSpentSeconds must be zero or greater');
 	}
