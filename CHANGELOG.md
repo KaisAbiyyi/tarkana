@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Restrict the active question and result review payloads to the fields clients need.
 - Decoupled database migration execution from application build (
   pm run build now runs ite build cleanly). Added explicit
   pm run db:migrate:prod.

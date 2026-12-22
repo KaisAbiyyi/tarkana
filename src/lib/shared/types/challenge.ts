@@ -62,7 +62,6 @@ export type SessionQuestionSafeDto = {
 	difficultyBand?: DifficultyBand;
 	difficultyScore: number;
 	timeLimitSeconds: number;
-	metadata: Record<string, unknown>;
-	generatedSeed: string;
+	metadata: { memorize?: string[]; revealSeconds?: number };
 	orderIndex: number;
 };

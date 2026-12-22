@@ -1,5 +1,30 @@
 import type { SessionAnswer, SessionQuestion } from '$lib/server/db/schema';
-import type { ActiveQuestionDto, ResultQuestionReviewDto } from '$lib/server/challenge/types';
+import type {
+	ActiveQuestionDto,
+	ActiveQuestionMetadata,
+	ResultQuestionReviewDto
+} from '$lib/server/challenge/types';
+
+/**
+ * Client fields for an unanswered question, built from known keys only so that
+ * anything added to stored metadata stays server-side by default.
+ */
+export function toActiveQuestionMetadata(
+	questionType: SessionQuestion['questionType'],
+	metadata: Record<string, unknown>
+): ActiveQuestionMetadata {
+	const result: ActiveQuestionMetadata = {};
+	if (questionType !== 'memory_pattern') return result;
+
+	const { memorize, revealSeconds } = metadata;
+	if (Array.isArray(memorize) && memorize.every((item) => typeof item === 'string')) {
+		result.memorize = [...memorize];
+	}
+	if (typeof revealSeconds === 'number' && Number.isFinite(revealSeconds)) {
+		result.revealSeconds = revealSeconds;
+	}
+	return result;
+}
 
 export function toActiveQuestionDto(question: SessionQuestion): ActiveQuestionDto {
 	return {
@@ -10,8 +35,7 @@ export function toActiveQuestionDto(question: SessionQuestion): ActiveQuestionDt
 		choices: question.choices,
 		difficultyScore: question.difficultyScore,
 		timeLimitSeconds: question.timeLimitSeconds,
-		metadata: question.metadata,
-		generatedSeed: question.generatedSeed,
+		metadata: toActiveQuestionMetadata(question.questionType, question.metadata),
 		orderIndex: question.orderIndex
 	};
 }
@@ -30,8 +54,6 @@ export function toResultQuestionReviewDto(input: {
 		explanation: input.question.explanation,
 		difficultyScore: input.question.difficultyScore,
 		timeLimitSeconds: input.question.timeLimitSeconds,
-		metadata: input.question.metadata,
-		generatedSeed: input.question.generatedSeed,
 		orderIndex: input.question.orderIndex,
 		selectedAnswer: input.answer?.selectedAnswer ?? null,
 		isCorrect: input.answer?.isCorrect ?? false,

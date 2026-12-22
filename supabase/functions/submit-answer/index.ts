@@ -2,6 +2,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { getAuthenticatedContext } from '../_shared/server/auth.ts';
 import { answersMatch } from '../_shared/server/challenge/normalization.ts';
 import { calculateQuestionScore } from '../_shared/server/scoring/scoring.ts';
+import { toActiveQuestionMetadata } from '../_shared/server/sessions/active-question-metadata.ts';
 
 const corsHeaders = {
 	'Access-Control-Allow-Origin': '*',
@@ -143,8 +144,7 @@ serve(async (req) => {
 					choices: nq.choices,
 					difficultyScore: nq.difficulty_score,
 					timeLimitSeconds: nq.time_limit_seconds,
-					metadata: nq.metadata,
-					generatedSeed: nq.generated_seed,
+					metadata: toActiveQuestionMetadata(nq.question_type, nq.metadata),
 					orderIndex: nq.order_index
 				};
 			}
