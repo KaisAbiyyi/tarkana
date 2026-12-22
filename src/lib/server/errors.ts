@@ -4,6 +4,7 @@ export type AppErrorCode =
 	| 'forbidden'
 	| 'not_found'
 	| 'conflict'
+	| 'time_not_elapsed'
 	| 'internal_error';
 
 export class AppError extends Error {
@@ -25,6 +26,10 @@ export const forbidden = (message = 'Access is forbidden'): AppError =>
 export const notFound = (message = 'Resource was not found'): AppError =>
 	new AppError(404, 'not_found', message);
 export const conflict = (message: string): AppError => new AppError(409, 'conflict', message);
+
+/** A no-answer submission ahead of the server clock. The client retries it. */
+export const timeNotElapsed = (): AppError =>
+	new AppError(409, 'time_not_elapsed', 'The time limit has not elapsed yet');
 
 export function toSafeError(error: unknown): AppError {
 	if (error instanceof AppError) return error;

@@ -4,6 +4,7 @@ export type ApiErrorCode =
 	| 'forbidden'
 	| 'not_found'
 	| 'conflict'
+	| 'time_not_elapsed'
 	| 'internal_error';
 
 export type ApiSuccess<T> = {
