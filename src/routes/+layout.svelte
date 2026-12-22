@@ -1,4 +1,10 @@
 <script lang="ts">
+	// Self-hosted so the CSP can stay same-origin; unicode-range limits downloads to used subsets.
+	import '@fontsource-variable/bricolage-grotesque/opsz.css';
+	import '@fontsource/ibm-plex-sans/400.css';
+	import '@fontsource/ibm-plex-sans/500.css';
+	import '@fontsource/ibm-plex-sans/600.css';
+	import '@fontsource/ibm-plex-sans/700.css';
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.png';
 	import { setI18nContext } from '$lib/i18n/context';
