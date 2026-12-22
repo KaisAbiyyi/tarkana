@@ -1,5 +1,23 @@
 @import 'tailwindcss';
 
+/*
+ * Where the app header shows its navigation inline instead of behind the menu button.
+ * Each width is where the longest translation fits on one row; checked by
+ * app-shell-layout.svelte.spec.ts.
+ */
+@custom-variant inline-nav {
+	@media (min-width: 1280px) {
+		[data-nav='guest'] & {
+			@slot;
+		}
+	}
+	@media (min-width: 1728px) {
+		[data-nav='account'] & {
+			@slot;
+		}
+	}
+}
+
 :root {
 	--color-paper: #fff8ea;
 	--color-surface: #ffffff;
@@ -123,7 +141,8 @@ a {
 .page-title {
 	max-width: 840px;
 	font-family: var(--font-display);
-	font-size: clamp(2.625rem, 6vw, 4.5rem);
+	/* Shrinks on narrow phones so long words such as Russian "испытание" still fit. */
+	font-size: clamp(min(2.625rem, 10.8vw), 6vw, 4.5rem);
 	line-height: 0.98;
 	font-weight: 800;
 	letter-spacing: -0.02em;

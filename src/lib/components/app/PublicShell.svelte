@@ -72,7 +72,7 @@
 		}, headerEl);
 
 		const handleResize = (): void => {
-			if (window.innerWidth >= 768 && menuOpen) closeMenu();
+			if (window.innerWidth >= 1100 && menuOpen) closeMenu();
 		};
 		window.addEventListener('resize', handleResize);
 
@@ -192,6 +192,10 @@
 		text-transform: uppercase;
 		text-decoration-thickness: 3px;
 		text-underline-offset: 5px;
+	}
+
+	.desktop-nav {
+		white-space: nowrap;
 	}
 
 	.nav-link:hover,
@@ -329,7 +333,8 @@
 		transform: translateY(0);
 	}
 
-	@media (max-width: 899px) {
+	/* Below this the longest translations of the inline navigation do not fit. */
+	@media (max-width: 1099px) {
 		.nav-row {
 			min-height: 80px;
 		}
@@ -341,7 +346,9 @@
 		.mobile-menu-button {
 			display: inline-flex;
 		}
+	}
 
+	@media (max-width: 899px) {
 		.footer-primary {
 			grid-template-columns: 1fr;
 			gap: var(--space-3);

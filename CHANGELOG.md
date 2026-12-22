@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The header stays on one row at tablet and desktop widths in every language: navigation moves behind the menu button where it does not fit (below 1280px signed out, 1728px signed in, 1100px on public pages), and `/daily` no longer scrolls sideways at 320px in Russian.
 - A question whose timer runs out with nothing selected is now recorded as unanswered (score 0) and the round continues, instead of the submission being rejected. `POST /api/challenge/submit` accepts `selectedAnswer: null` for this and returns `409 time_not_elapsed` while the server clock is still within the limit. A failed submit or finish request now shows an error and can be retried.
 - The declared fonts (Bricolage Grotesque and IBM Plex Sans) are now self-hosted and actually load; the Google Fonts stylesheet was blocked by the Content Security Policy.
 - Memory questions now draw every shape (triangle, hexagon, pentagon and octagon included), show sequence answers and the missing-element sequence as shapes, and name shapes in your language for screen readers.
