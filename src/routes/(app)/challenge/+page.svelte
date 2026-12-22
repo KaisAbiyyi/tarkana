@@ -17,6 +17,7 @@
 	import { createArenaLabels } from '$lib/shared/presentation/arena-labels';
 	import { getI18nContext } from '$lib/i18n/context';
 	import { analytics } from '$lib/client/analytics';
+	import { takeFreshDailyStart } from '$lib/client/fresh-daily-start';
 
 	import Badge from '$lib/components/primitives/Badge.svelte';
 	import Button from '$lib/components/primitives/Button.svelte';
@@ -164,8 +165,10 @@
 			}, preparationElement);
 		}
 
+		const justStarted = takeFreshDailyStart(activeChallenge);
 		if (activeChallenge?.hasActive && activeChallenge?.currentQuestion) {
-			showResumeModal = true;
+			if (justStarted) resumeChallenge();
+			else showResumeModal = true;
 		}
 
 		return () => {
