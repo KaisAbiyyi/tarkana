@@ -30,6 +30,8 @@ import { toResultQuestionReviewDto } from '$lib/server/sessions/dto';
 import { getAnalyticsService } from '$lib/server/analytics/analytics-service';
 import { getOrSetDistinctId } from '$lib/server/analytics/distinct-id';
 import { createDailyStreakService } from '$lib/server/streak/daily-streak-service';
+import { getUtcDateString } from '$lib/server/challenge/daily-challenge';
+import type { DailyStreakResultDto } from '$lib/shared/types/streak';
 import type { DailyStreakIdentity } from '$lib/server/db/repositories/daily-repository';
 
 export type FinishChallengeInput = {
@@ -61,6 +63,8 @@ export type FinishChallengeResult = {
 	review: ReturnType<typeof toResultQuestionReviewDto>[];
 	isGuest?: boolean;
 	canClaim?: boolean;
+	/** Additive. Present only for a fresh, counted daily completion. */
+	dailyStreak?: DailyStreakResultDto;
 };
 
 export type FinishChallengeService = {
@@ -213,7 +217,7 @@ export function createFinishChallengeService(
 		}
 	}
 
-	return {
+	const service: FinishChallengeService = {
 		async finish(event, input) {
 			const profile = await getOptionalProfile(event, profileRepository);
 			const guestToken = getGuestToken(event);
@@ -546,6 +550,16 @@ export function createFinishChallengeService(
 
 				return finishResult;
 			}
+		}
+	};
+
+	return {
+		async finish(event, input) {
+			const result = await service.finish(event, input);
+			if (result.challengeType !== 'daily' || result.isSuspicious) return result;
+
+			const dailyStreak = await streakService.getResultStreak(result.sessionId, getUtcDateString());
+			return dailyStreak ? { ...result, dailyStreak } : result;
 		}
 	};
 }

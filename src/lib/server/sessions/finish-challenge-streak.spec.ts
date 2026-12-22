@@ -21,7 +21,8 @@ vi.mock('$lib/server/analytics/analytics-service', () => ({
 
 const { createFinishChallengeService } = await import('./finish-challenge-service');
 
-const today = '2026-12-22';
+// The finish service compares against the real UTC day.
+const today = new Date().toISOString().slice(0, 10);
 const guestToken = 'guest-token-123456789012345678901234567890123456789012345678901234567890';
 
 type Player = 'user' | 'guest';
@@ -50,6 +51,8 @@ function setup(player: Player, challengeType: 'daily' | 'quick' = 'daily') {
 			dailyChallengeId: 'daily-1',
 			userId,
 			guestTokenHash: profile ? null : 'guest-hash',
+			isOfficial: true,
+			completedAt: new Date(),
 			status
 		})),
 		completeAttempt: vi.fn(async () => {
@@ -128,5 +131,35 @@ describe.each<Player>(['user', 'guest'])('daily_streak_updated on finish (%s)', 
 
 		expect(eventsNamed('challenge_completed')).toHaveLength(1);
 		expect(eventsNamed('daily_streak_updated')).toHaveLength(0);
+	});
+});
+
+describe.each<Player>(['user', 'guest'])('dailyStreak on the finish result (%s)', (player) => {
+	beforeEach(() => {
+		track.mockReset();
+		track.mockResolvedValue({ id: 'evt' });
+	});
+
+	it('is returned for a fresh daily and is identical when the result is reloaded', async () => {
+		const { finish } = setup(player);
+
+		const first = await finish();
+		const reloaded = await finish();
+
+		expect(first.dailyStreak).toMatchObject({ outcome: 'started', streakLength: 1 });
+		expect(reloaded.dailyStreak).toEqual(first.dailyStreak);
+	});
+
+	it('is absent for a suspicious daily, including on reload', async () => {
+		const { finish } = setup(player);
+
+		expect((await finish(6)).dailyStreak).toBeUndefined();
+		expect((await finish()).dailyStreak).toBeUndefined();
+	});
+
+	it('is absent for a non-daily session', async () => {
+		const { finish } = setup(player, 'quick');
+
+		expect((await finish()).dailyStreak).toBeUndefined();
 	});
 });

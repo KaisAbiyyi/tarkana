@@ -9,7 +9,8 @@
 	import ShareResultModal from '$lib/components/result/ShareResultModal.svelte';
 	import { getI18nContext } from '$lib/i18n/context';
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto, invalidate } from '$app/navigation';
+	import DailyStreakCelebration from '$lib/components/streak/DailyStreakCelebration.svelte';
 	import { analytics } from '$lib/client/analytics';
 	import type { QuestionType } from '$lib/shared/constants/challenge';
 
@@ -35,6 +36,11 @@
 				placement: 'result_banner'
 			});
 		}
+	});
+
+	// The header loaded before this daily was finished; refresh it.
+	afterNavigate(() => {
+		if (result.challengeType === 'daily') void invalidate('tarkana:streak');
 	});
 
 	async function handleShare() {
@@ -132,6 +138,10 @@
 			<Button href="/leaderboard" variant="secondary">{t('nav.leaderboard')}</Button>
 		</div>
 	</header>
+
+	{#if result.dailyStreak}
+		<DailyStreakCelebration streak={result.dailyStreak} />
+	{/if}
 
 	{#if result.canClaim}
 		<div
