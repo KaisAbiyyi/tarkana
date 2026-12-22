@@ -14,7 +14,7 @@ export const MEMORY_PATTERN_RULES = [
 	'reverse_sequence_recall'
 ] as const;
 
-const ALL_MEMORY_SYMBOLS = [
+export const ALL_MEMORY_SYMBOLS = [
 	'circle',
 	'square',
 	'triangle',

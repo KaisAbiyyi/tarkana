@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { QuestionType } from '$lib/shared/constants/challenge';
+	import MemoryPrompt from '$lib/components/challenge/MemoryPrompt.svelte';
 	import SymbolGlyph from '$lib/components/challenge/SymbolGlyph.svelte';
 	import { labelSymbolToken, parseSymbolPrompt } from '$lib/shared/presentation/symbols';
 	import { getI18nContext } from '$lib/i18n/context';
@@ -62,6 +63,10 @@
 				</div>
 			{/each}
 		</div>
+	{:else if question.questionType === 'memory_pattern'}
+		<h2 class="text-2xl leading-tight font-black sm:text-3xl">
+			<MemoryPrompt prompt={question.prompt} questionType={question.questionType} />
+		</h2>
 	{:else}
 		<h2 class="text-2xl leading-tight font-black sm:text-3xl">{localizedTextPrompt}</h2>
 	{/if}
