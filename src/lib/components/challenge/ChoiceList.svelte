@@ -2,7 +2,12 @@
 	import type { QuestionType } from '$lib/shared/constants/challenge';
 	import type { FeedbackStatus } from '$lib/components/challenge/AnswerFeedback.svelte';
 	import SymbolGlyph from '$lib/components/challenge/SymbolGlyph.svelte';
-	import { isVisualSymbolToken, labelSymbolToken } from '$lib/shared/presentation/symbols';
+	import GlyphSequence from '$lib/components/challenge/GlyphSequence.svelte';
+	import {
+		isVisualSymbolToken,
+		labelSymbolToken,
+		parseSymbolSequence
+	} from '$lib/shared/presentation/symbols';
 	import { createArenaLabels } from '$lib/shared/presentation/arena-labels';
 	import { getI18nContext } from '$lib/i18n/context';
 
@@ -66,7 +71,7 @@
 			return choice
 				.split(' > ')
 				.map((token) => labelSymbolToken(token, locale))
-				.join(' > ');
+				.join(', ');
 		}
 		return choice;
 	}
@@ -86,6 +91,7 @@
 		{@const visualSymbol =
 			(questionType === 'symbol_pattern' || questionType === 'memory_pattern') &&
 			isVisualSymbolToken(choice)}
+		{@const sequence = questionType === 'memory_pattern' ? parseSymbolSequence(choice) : null}
 		{@const letter = String.fromCharCode(65 + index)}
 		<button
 			type="button"
@@ -95,11 +101,15 @@
 			aria-checked={isSelected}
 			aria-label={visualSymbol
 				? `${letter}. ${labelSymbolToken(choice, locale)}`
-				: `${letter}. ${choice}`}
+				: `${letter}. ${translateChoice(choice)}`}
 			id={`answer-${index}`}
 			onclick={() => onSelect(choice)}
 		>
-			<span class="answer-card__content" class:answer-card__content--symbol={visualSymbol}>
+			<span
+				class="answer-card__content"
+				class:answer-card__content--symbol={visualSymbol}
+				class:answer-card__content--sequence={sequence}
+			>
 				<span class="answer-card__marker" class:answer-card__marker--active={isSelected}>
 					{#if state === 'correct'}
 						<span class="answer-card__check" aria-hidden="true">✓</span>
@@ -112,6 +122,8 @@
 				{#if visualSymbol}
 					<SymbolGlyph token={choice} size="md" />
 					<span class="sr-only">{labelSymbolToken(choice, locale)}</span>
+				{:else if sequence}
+					<GlyphSequence tokens={sequence} />
 				{:else}
 					<span class="answer-card__text">{translateChoice(choice)}</span>
 				{/if}
@@ -236,6 +248,11 @@
 		width: 100%;
 	}
 
+	/* Keeps the glyph row clear of the selected indicator. */
+	.answer-card__content--sequence {
+		padding-inline-end: 1.5rem;
+	}
+
 	.answer-card__content--symbol {
 		justify-content: center;
 		padding-right: 2rem;
@@ -288,11 +305,11 @@
 		line-height: 1.3;
 	}
 
-	/* Selected indicator (top-right check) */
+	/* Selected indicator (top corner at the end of the line) */
 	.answer-card__indicator {
 		position: absolute;
 		top: 0.45rem;
-		right: 0.45rem;
+		inset-inline-end: 0.45rem;
 		display: flex;
 		width: 1.6rem;
 		height: 1.6rem;

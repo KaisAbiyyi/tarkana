@@ -4035,6 +4035,34 @@ export const messages = {
 		'षट्भुज',
 		'Шестиугольник'
 	],
+	'symbol.pentagon': [
+		'Pentagon',
+		'Segi lima',
+		'Pentágono',
+		'Pentagone',
+		'Fünfeck',
+		'Pentágono',
+		'五边形',
+		'五角形',
+		'오각형',
+		'خماسي',
+		'पंचभुज',
+		'Пятиугольник'
+	],
+	'symbol.octagon': [
+		'Octagon',
+		'Segi delapan',
+		'Octágono',
+		'Octogone',
+		'Achteck',
+		'Octógono',
+		'八边形',
+		'八角形',
+		'팔각형',
+		'ثماني',
+		'अष्टभुज',
+		'Восьмиугольник'
+	],
 	'symbol.facing': [
 		'{shape} facing {direction}',
 		'{shape} menghadap {direction}',

@@ -2,7 +2,13 @@
 	import Badge from '$lib/components/primitives/Badge.svelte';
 	import SymbolGlyph from '$lib/components/challenge/SymbolGlyph.svelte';
 	import { formatSeconds, labelQuestionType } from '$lib/shared/presentation/format';
-	import { isVisualSymbolToken, labelSymbolToken } from '$lib/shared/presentation/symbols';
+	import GlyphSequence from '$lib/components/challenge/GlyphSequence.svelte';
+	import MemoryPrompt from '$lib/components/challenge/MemoryPrompt.svelte';
+	import {
+		isVisualSymbolToken,
+		labelSymbolToken,
+		parseSymbolSequence
+	} from '$lib/shared/presentation/symbols';
 	import { getI18nContext } from '$lib/i18n/context';
 	import type { ResultQuestionReviewDto } from '$lib/server/challenge/types';
 
@@ -43,7 +49,7 @@
 			return choice
 				.split(' > ')
 				.map((token) => labelSymbolToken(token, locale))
-				.join(' > ');
+				.join(', ');
 		}
 		return choice;
 	}
@@ -134,7 +140,7 @@
 
 			<!-- Prompt -->
 			<h2 class="text-lg leading-snug font-black text-[var(--color-ink)] md:text-xl">
-				{item.prompt}
+				<MemoryPrompt prompt={item.prompt} questionType={item.questionType} />
 			</h2>
 
 			<!-- Difficulty & Score Row -->
@@ -163,6 +169,8 @@
 					{@const visualSymbol =
 						(item.questionType === 'symbol_pattern' || item.questionType === 'memory_pattern') &&
 						isVisualSymbolToken(choice)}
+					{@const sequence =
+						item.questionType === 'memory_pattern' ? parseSymbolSequence(choice) : null}
 					{@const letter = String.fromCharCode(65 + choiceIdx)}
 
 					<div
@@ -193,6 +201,8 @@
 									<SymbolGlyph token={choice} size="sm" />
 								</div>
 								<span class="sr-only">{labelSymbolToken(choice, locale)}</span>
+							{:else if sequence}
+								<GlyphSequence tokens={sequence} />
 							{:else}
 								<span class="text-sm leading-snug md:text-base">
 									{translateChoice(choice, item.questionType)}

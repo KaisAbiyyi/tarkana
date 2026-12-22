@@ -14,7 +14,7 @@ export const SYMBOL_PATTERN_RULES = [
 	'mirrored_sequence'
 ] as const;
 
-const ALL_SHAPES = [
+export const ALL_SHAPES = [
 	'circle',
 	'square',
 	'diamond',
