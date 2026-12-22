@@ -42,6 +42,7 @@ describe('daily leaderboard service', () => {
 				async (): Promise<GuestHypotheticalPositionOutput | null> => null
 			),
 			listCompletedDailyDates: vi.fn(async (): Promise<string[]> => []),
+			listCompletedDailyResults: vi.fn(async () => []),
 			...overrides
 		};
 	}

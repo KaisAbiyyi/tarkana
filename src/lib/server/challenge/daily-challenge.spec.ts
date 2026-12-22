@@ -379,6 +379,11 @@ function createDailyRepositoryFake(
 				.map((a) => challenges.find((c) => c.id === a.dailyChallengeId)?.challengeDate)
 				.filter((d): d is string => typeof d === 'string');
 			return [...new Set(dates)].sort();
+		},
+
+		async listCompletedDailyResults(identity) {
+			const dates = await this.listCompletedDailyDates(identity);
+			return dates.map((challengeDate) => ({ challengeDate, accuracy: 100 }));
 		}
 	};
 }
