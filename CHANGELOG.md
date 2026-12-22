@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Run Vercel functions in Singapore (`sin1`), next to the database, instead of the default US East region.
 - Restrict the active question and result review payloads to the fields clients need.
 - Decoupled database migration execution from application build (
   pm run build now runs ite build cleanly). Added explicit
