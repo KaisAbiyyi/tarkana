@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import { type APIRequestContext } from '@playwright/test';
+import { expect, test } from './e2e-test';
 
 async function playDaily(request: APIRequestContext): Promise<string> {
 	const startRes = await request.post('/api/challenge/daily/start');

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../e2e-test';
 
 test('a memory round shows the sequence to memorize, then hides it', async ({ page }) => {
 	await page.goto('/challenge?session=quick&mode=memory_pattern');
