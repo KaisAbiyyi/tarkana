@@ -55,8 +55,12 @@ export interface DailyStreakLedger {
 /**
  * Replays the streak rules over completed dates (any order, duplicates ignored).
  * The result describes the state right after the latest completed date.
+ * `onFreezeCovered` is told each missed day that a held freeze bridged.
  */
-export function foldDailyStreak(completedDates: readonly string[]): DailyStreakLedger {
+export function foldDailyStreak(
+	completedDates: readonly string[],
+	onFreezeCovered?: (date: string) => void
+): DailyStreakLedger {
 	const days = [...new Set(completedDates.map(toUtcDayNumber))].sort((a, b) => a - b);
 
 	let currentStreak = 0;
@@ -76,6 +80,9 @@ export function foldDailyStreak(completedDates: readonly string[]): DailyStreakL
 				freezesAvailable -= missedDays;
 				freezesUsedTotal += missedDays;
 				currentStreak += 1;
+				for (let covered = lastDay + 1; covered < day; covered += 1) {
+					onFreezeCovered?.(fromUtcDayNumber(covered));
+				}
 			} else {
 				currentStreak = 1;
 			}
@@ -161,6 +168,37 @@ function buildDto(
 		nextMilestone: resolveNextMilestone(currentStreak),
 		rulesVersion: DAILY_STREAK_RULES_VERSION
 	};
+}
+
+export interface DailyStreakFreezeDays {
+	/** Missed days a freeze was spent on: a later completion bridged them. */
+	spent: string[];
+	/** Missed days before `today` that held freezes cover but have not been spent. */
+	pending: string[];
+}
+
+/** Which UTC days are freeze-covered as seen on `today`, under the same rules as the fold. */
+export function resolveDailyStreakFreezeDays(
+	completedDates: readonly string[],
+	today: string
+): DailyStreakFreezeDays {
+	const todayDay = toUtcDayNumber(today);
+	const spent: string[] = [];
+	foldDailyStreak(
+		completedDates.filter((date) => toUtcDayNumber(date) <= todayDay),
+		(date) => spent.push(date)
+	);
+
+	const { freezesPendingUse, lastCompletedDate } = evaluateDailyStreak(completedDates, today);
+	const pending: string[] = [];
+	if (lastCompletedDate !== null) {
+		const lastDay = toUtcDayNumber(lastCompletedDate);
+		for (let offset = 1; offset <= freezesPendingUse; offset += 1) {
+			pending.push(fromUtcDayNumber(lastDay + offset));
+		}
+	}
+
+	return { spent, pending };
 }
 
 export type DailyStreakOutcome = 'started' | 'extended' | 'restarted';

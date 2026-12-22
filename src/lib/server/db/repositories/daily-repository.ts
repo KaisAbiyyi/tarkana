@@ -141,11 +141,52 @@ export interface DailyRepository {
 	 * official, non-suspicious daily attempts. Source of truth for streaks.
 	 */
 	listCompletedDailyDates(identity: DailyStreakIdentity): Promise<string[]>;
+	/**
+	 * Same days as `listCompletedDailyDates` (one row per date, ascending), with the
+	 * accuracy (0-100) of that day's counting attempt.
+	 */
+	listCompletedDailyResults(identity: DailyStreakIdentity): Promise<CompletedDailyResult[]>;
+}
+
+export interface CompletedDailyResult {
+	challengeDate: string;
+	accuracy: number;
 }
 
 export type DailyStreakIdentity = { userId: string } | { guestTokenHash: string };
 
 export function createDailyRepository(database: Database = getDb()): DailyRepository {
+	// The single definition of "a completed day", shared by streak and calendar.
+	async function selectCompletedDailyResults(
+		identity: DailyStreakIdentity
+	): Promise<CompletedDailyResult[]> {
+		const ownerFilter =
+			'userId' in identity
+				? eq(dailyChallengeAttempts.userId, identity.userId)
+				: and(
+						eq(dailyChallengeAttempts.guestTokenHash, identity.guestTokenHash),
+						isNull(dailyChallengeAttempts.userId)
+					);
+
+		return database
+			.selectDistinctOn([dailyChallenges.challengeDate], {
+				challengeDate: dailyChallenges.challengeDate,
+				accuracy: dailyChallengeAttempts.accuracy
+			})
+			.from(dailyChallengeAttempts)
+			.innerJoin(dailyChallenges, eq(dailyChallenges.id, dailyChallengeAttempts.dailyChallengeId))
+			.leftJoin(challengeSessions, eq(challengeSessions.id, dailyChallengeAttempts.sessionId))
+			.where(
+				and(
+					ownerFilter,
+					eq(dailyChallengeAttempts.status, 'completed'),
+					eq(dailyChallengeAttempts.isOfficial, true),
+					sql`coalesce(${challengeSessions.isSuspicious}, false) = false`
+				)
+			)
+			.orderBy(asc(dailyChallenges.challengeDate), asc(dailyChallengeAttempts.completedAt));
+	}
+
 	return {
 		async findDailyChallengeByDate(dateString) {
 			const [daily] = await database
@@ -241,31 +282,11 @@ export function createDailyRepository(database: Database = getDb()): DailyReposi
 		},
 
 		async listCompletedDailyDates(identity) {
-			const ownerFilter =
-				'userId' in identity
-					? eq(dailyChallengeAttempts.userId, identity.userId)
-					: and(
-							eq(dailyChallengeAttempts.guestTokenHash, identity.guestTokenHash),
-							isNull(dailyChallengeAttempts.userId)
-						);
-
-			const rows = await database
-				.selectDistinct({ challengeDate: dailyChallenges.challengeDate })
-				.from(dailyChallengeAttempts)
-				.innerJoin(dailyChallenges, eq(dailyChallenges.id, dailyChallengeAttempts.dailyChallengeId))
-				.leftJoin(challengeSessions, eq(challengeSessions.id, dailyChallengeAttempts.sessionId))
-				.where(
-					and(
-						ownerFilter,
-						eq(dailyChallengeAttempts.status, 'completed'),
-						eq(dailyChallengeAttempts.isOfficial, true),
-						sql`coalesce(${challengeSessions.isSuspicious}, false) = false`
-					)
-				)
-				.orderBy(asc(dailyChallenges.challengeDate));
-
+			const rows = await selectCompletedDailyResults(identity);
 			return rows.map((row) => row.challengeDate);
 		},
+
+		listCompletedDailyResults: selectCompletedDailyResults,
 
 		async findAttemptBySessionId(sessionId) {
 			const [attempt] = await database
