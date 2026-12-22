@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { getAuthenticatedContext } from '../_shared/server/auth.ts';
+import { toActiveQuestionMetadata } from '../_shared/server/sessions/active-question-metadata.ts';
 
 const corsHeaders = {
 	'Access-Control-Allow-Origin': '*',
@@ -82,8 +83,10 @@ serve(async (req) => {
 					choices: currentQuestion.choices,
 					difficultyScore: currentQuestion.difficulty_score,
 					timeLimitSeconds: currentQuestion.time_limit_seconds,
-					metadata: currentQuestion.metadata,
-					generatedSeed: currentQuestion.generated_seed,
+					metadata: toActiveQuestionMetadata(
+						currentQuestion.question_type,
+						currentQuestion.metadata
+					),
 					orderIndex: currentQuestion.order_index
 				}
 			}),

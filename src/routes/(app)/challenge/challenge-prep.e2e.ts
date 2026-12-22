@@ -111,7 +111,6 @@ test('successful creation enters the configured arena without exposing an answer
 						difficultyScore: 100,
 						timeLimitSeconds: 30,
 						metadata: {},
-						generatedSeed: 'browser-safe-seed',
 						orderIndex: 0
 					}
 				}

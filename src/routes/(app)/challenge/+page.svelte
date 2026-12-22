@@ -42,7 +42,6 @@
 		difficultyScore: number;
 		timeLimitSeconds: number;
 		metadata: Record<string, unknown>;
-		generatedSeed: string;
 		orderIndex: number;
 	};
 

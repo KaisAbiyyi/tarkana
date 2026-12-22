@@ -23,13 +23,22 @@ export type BuiltChallengeQuestion = GeneratedQuestion & {
 	categoryId: string;
 };
 
-export type ActiveQuestionDto = Omit<GeneratedQuestion, 'correctAnswer' | 'explanation'> & {
+export type ActiveQuestionMetadata = {
+	memorize?: string[];
+	revealSeconds?: number;
+};
+
+export type ActiveQuestionDto = Omit<
+	GeneratedQuestion,
+	'correctAnswer' | 'explanation' | 'metadata' | 'generatedSeed'
+> & {
+	metadata: ActiveQuestionMetadata;
 	sessionQuestionId: string;
 	categoryId: string;
 	orderIndex: number;
 };
 
-export type ResultQuestionReviewDto = GeneratedQuestion & {
+export type ResultQuestionReviewDto = Omit<GeneratedQuestion, 'metadata' | 'generatedSeed'> & {
 	sessionQuestionId: string;
 	categoryId: string;
 	orderIndex: number;

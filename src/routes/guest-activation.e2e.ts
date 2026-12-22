@@ -67,7 +67,6 @@ test.describe('P1.1 Guest Activation & Claim Flow', () => {
 							choices: ['18', '20', '25', '30'],
 							timeLimitSeconds: 30,
 							metadata: {},
-							generatedSeed: 'seed',
 							orderIndex: 0
 						},
 						isGuest: true

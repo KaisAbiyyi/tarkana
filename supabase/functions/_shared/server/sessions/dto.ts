@@ -1,5 +1,6 @@
 import type { SessionAnswer, SessionQuestion } from '../../server/db/schema.ts';
 import type { ActiveQuestionDto, ResultQuestionReviewDto } from '../../server/challenge/types.ts';
+import { toActiveQuestionMetadata } from './active-question-metadata.ts';
 
 export function toActiveQuestionDto(question: SessionQuestion): ActiveQuestionDto {
 	return {
@@ -10,8 +11,7 @@ export function toActiveQuestionDto(question: SessionQuestion): ActiveQuestionDt
 		choices: question.choices,
 		difficultyScore: question.difficultyScore,
 		timeLimitSeconds: question.timeLimitSeconds,
-		metadata: question.metadata,
-		generatedSeed: question.generatedSeed,
+		metadata: toActiveQuestionMetadata(question.questionType, question.metadata),
 		orderIndex: question.orderIndex
 	};
 }
@@ -30,8 +30,6 @@ export function toResultQuestionReviewDto(input: {
 		explanation: input.question.explanation,
 		difficultyScore: input.question.difficultyScore,
 		timeLimitSeconds: input.question.timeLimitSeconds,
-		metadata: input.question.metadata,
-		generatedSeed: input.question.generatedSeed,
 		orderIndex: input.question.orderIndex,
 		selectedAnswer: input.answer?.selectedAnswer ?? null,
 		isCorrect: input.answer?.isCorrect ?? false,

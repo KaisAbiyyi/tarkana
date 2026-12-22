@@ -64,8 +64,6 @@ serve(async (req) => {
 					explanation: q.explanation,
 					difficultyScore: q.difficulty_score,
 					timeLimitSeconds: q.time_limit_seconds,
-					metadata: q.metadata,
-					generatedSeed: q.generated_seed,
 					orderIndex: q.order_index
 				},
 				answer: answer

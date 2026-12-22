@@ -10,6 +10,7 @@ import {
 	QUESTION_TYPES,
 	DEFAULT_CHALLENGE_QUESTION_COUNTS
 } from '../_shared/shared/constants/challenge.ts';
+import { toActiveQuestionMetadata } from '../_shared/server/sessions/active-question-metadata.ts';
 
 const corsHeaders = {
 	'Access-Control-Allow-Origin': '*',
@@ -207,8 +208,7 @@ serve(async (req) => {
 					choices: firstQuestion.choices,
 					difficultyScore: firstQuestion.difficulty_score,
 					timeLimitSeconds: firstQuestion.time_limit_seconds,
-					metadata: firstQuestion.metadata,
-					generatedSeed: firstQuestion.generated_seed,
+					metadata: toActiveQuestionMetadata(firstQuestion.question_type, firstQuestion.metadata),
 					orderIndex: firstQuestion.order_index
 				}
 			}),
