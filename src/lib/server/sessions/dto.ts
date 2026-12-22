@@ -40,6 +40,12 @@ export function toActiveQuestionDto(question: SessionQuestion): ActiveQuestionDt
 	};
 }
 
+/**
+ * Stored in `selected_answer` when time ran out with nothing selected. Client input
+ * can never produce it, because a blank answer is rejected.
+ */
+export const NO_ANSWER = '';
+
 export function toResultQuestionReviewDto(input: {
 	question: SessionQuestion;
 	answer: SessionAnswer | null;
@@ -55,7 +61,7 @@ export function toResultQuestionReviewDto(input: {
 		difficultyScore: input.question.difficultyScore,
 		timeLimitSeconds: input.question.timeLimitSeconds,
 		orderIndex: input.question.orderIndex,
-		selectedAnswer: input.answer?.selectedAnswer ?? null,
+		selectedAnswer: input.answer?.selectedAnswer || null,
 		isCorrect: input.answer?.isCorrect ?? false,
 		timeSpentSeconds: input.answer?.timeSpentSeconds ?? 0,
 		scoreEarned: input.answer?.scoreEarned ?? 0

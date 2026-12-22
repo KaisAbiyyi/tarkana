@@ -90,6 +90,8 @@
 	let tabSwitchCount = 0;
 	let mounted = false;
 	const MEMORY_CELLS = Array.from({ length: 9 }, (_, index) => index);
+	const EARLY_TIMEOUT_RETRY_MS = 1000;
+	const EARLY_TIMEOUT_MAX_ATTEMPTS = 5;
 	const trackedFirstQuestionSessions = new SvelteSet<string>();
 
 	$effect(() => {
@@ -171,6 +173,7 @@
 		}
 
 		return () => {
+			mounted = false;
 			document.removeEventListener('visibilitychange', onVisibilityChange);
 			entranceContext?.revert();
 		};
@@ -278,6 +281,7 @@
 			sessionId = payload.data.sessionId;
 			totalQuestions = payload.data.totalQuestions;
 			currentQuestion = payload.data.currentQuestion;
+		} catch {
 			errorMessage = ARENA_LABELS.connectionLost;
 			selectionAnnouncement = t('prep.connectionRetry');
 		} finally {
@@ -321,22 +325,18 @@
 						currentQuestion.timeLimitSeconds,
 						Math.max(0, Math.ceil((Date.now() - startedAtMs) / 1000))
 					);
-		const selected = selectedAnswer || t('arena.timeExpiredAnswer');
-
-		const response = await fetch('/api/challenge/submit', {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({
-				sessionId,
-				sessionQuestionId: currentQuestion.sessionQuestionId,
-				selectedAnswer: selected,
-				timeSpentSeconds
-			})
+		const body = JSON.stringify({
+			sessionId,
+			sessionQuestionId: currentQuestion.sessionQuestionId,
+			// null tells the server the time ran out with nothing selected.
+			selectedAnswer: selectedAnswer || null,
+			timeSpentSeconds
 		});
-		const payload = (await response.json()) as ApiResponse<SubmitAnswerResult>;
+
+		const payload = await postAnswer(body);
 		loading = false;
 
-		if (!payload.ok) {
+		if (!payload?.ok) {
 			errorMessage = ARENA_LABELS.submitErrorRetry;
 			return;
 		}
@@ -359,18 +359,44 @@
 		transitioning = false;
 	}
 
+	/** Returns null when the request fails or the response cannot be read. */
+	async function postAnswer(body: string): Promise<ApiResponse<SubmitAnswerResult> | null> {
+		try {
+			for (let attempt = 1; ; attempt += 1) {
+				const response = await fetch('/api/challenge/submit', {
+					method: 'POST',
+					headers: { 'content-type': 'application/json' },
+					body
+				});
+				const payload = (await response.json()) as ApiResponse<SubmitAnswerResult>;
+				// This timer can run slightly ahead of the server's: wait and send again.
+				const isEarly = !payload.ok && payload.error.code === 'time_not_elapsed';
+				if (!isEarly || attempt >= EARLY_TIMEOUT_MAX_ATTEMPTS || !mounted) return payload;
+				await wait(EARLY_TIMEOUT_RETRY_MS);
+			}
+		} catch {
+			return null;
+		}
+	}
+
 	async function finishChallenge(): Promise<void> {
 		loading = true;
-		const response = await fetch('/api/challenge/finish', {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ sessionId, tabSwitchCount })
-		});
-		const payload = (await response.json()) as ApiResponse<{
-			sessionId: string;
-			duelPublicId?: string;
-		}>;
-		loading = false;
+		errorMessage = null;
+		let payload: ApiResponse<{ sessionId: string; duelPublicId?: string }>;
+		try {
+			const response = await fetch('/api/challenge/finish', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ sessionId, tabSwitchCount })
+			});
+			payload = await response.json();
+		} catch {
+			errorMessage = ARENA_LABELS.submitErrorRetry;
+			transitioning = false;
+			return;
+		} finally {
+			loading = false;
+		}
 
 		if (!payload.ok) {
 			errorMessage = payload.error.message;
@@ -388,7 +414,11 @@
 
 	function waitForFeedback(): Promise<void> {
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		return new Promise((resolveDelay) => window.setTimeout(resolveDelay, reducedMotion ? 0 : 850));
+		return wait(reducedMotion ? 0 : 850);
+	}
+
+	function wait(ms: number): Promise<void> {
+		return new Promise((resolveDelay) => window.setTimeout(resolveDelay, ms));
 	}
 </script>
 

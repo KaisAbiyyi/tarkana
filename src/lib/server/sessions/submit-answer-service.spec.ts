@@ -227,4 +227,61 @@ describe('submit answer service', () => {
 			})
 		).rejects.toMatchObject({ status: 404 });
 	});
+
+	describe('no-answer (timeout) submissions', () => {
+		const startedAt = new Date('2026-01-01T00:00:00.000Z');
+
+		function setup(msAfterStart: number) {
+			const profile = createProfile();
+			const session = createChallengeSession({ userId: profile.id, createdAt: startedAt });
+			const question = createSessionQuestion({ sessionId: session.id, timeLimitSeconds: 20 });
+			const repository = createSessionRepositoryFake({ session, questions: [question] });
+			const service = createSubmitAnswerService(
+				repository,
+				createProfileRepositoryFake(profile),
+				() => new Date(startedAt.getTime() + msAfterStart)
+			);
+			const submit = () =>
+				service.submit(createFakeEvent(createFakeUser({ id: profile.id })), {
+					sessionId: session.id,
+					sessionQuestionId: question.id,
+					selectedAnswer: null,
+					timeSpentSeconds: 20
+				});
+			const stored = () => repository.findAnswerForQuestion(question.id, profile.id);
+			return { submit, stored };
+		}
+
+		// Elapsed time is rounded up, so the last second of the limit already counts as
+		// expired: a chosen answer is scored as too late from the same instant.
+		it.each([19_001, 20_000, 3_600_000])(
+			'records it as incorrect with no score %i ms after the start',
+			async (msAfterStart) => {
+				const { submit, stored } = setup(msAfterStart);
+
+				await expect(submit()).resolves.toMatchObject({
+					isCorrect: false,
+					scoreEarned: 0,
+					isComplete: true,
+					nextQuestion: null
+				});
+				await expect(stored()).resolves.toMatchObject({
+					selectedAnswer: '',
+					isCorrect: false,
+					scoreEarned: 0,
+					timeSpentSeconds: 20
+				});
+			}
+		);
+
+		it.each([0, 5_000, 19_000])(
+			'rejects it as retryable and records nothing %i ms after the start',
+			async (msAfterStart) => {
+				const { submit, stored } = setup(msAfterStart);
+
+				await expect(submit()).rejects.toMatchObject({ status: 409, code: 'time_not_elapsed' });
+				await expect(stored()).resolves.toBeNull();
+			}
+		);
+	});
 });

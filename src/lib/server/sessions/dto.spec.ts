@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { QUESTION_TYPES, type QuestionType } from '$lib/shared/constants/challenge';
-import type { SessionQuestion } from '$lib/server/db/schema';
-import { toActiveQuestionDto, toResultQuestionReviewDto } from './dto';
+import type { SessionAnswer, SessionQuestion } from '$lib/server/db/schema';
+import { NO_ANSWER, toActiveQuestionDto, toResultQuestionReviewDto } from './dto';
 import {
 	toActiveQuestionDto as toEdgeActiveQuestionDto,
 	toResultQuestionReviewDto as toEdgeResultQuestionReviewDto
@@ -92,5 +92,16 @@ describe.each([
 		const dto = toReview({ question: question(questionType), answer: null });
 
 		expect(Object.keys(dto).sort()).toEqual(REVIEW_KEYS);
+	});
+});
+
+describe('unanswered question review', () => {
+	it('reports a stored no-answer as null', () => {
+		const dto = toResultQuestionReviewDto({
+			question: question('number_sequence'),
+			answer: { selectedAnswer: NO_ANSWER, isCorrect: false } as SessionAnswer
+		});
+
+		expect(dto.selectedAnswer).toBeNull();
 	});
 });
