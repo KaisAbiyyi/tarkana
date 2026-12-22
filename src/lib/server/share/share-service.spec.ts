@@ -118,7 +118,8 @@ describe('ShareService', () => {
 			getUserDailyPosition: async () => null,
 			getAroundMeDailyLeaderboard: async () => [],
 			getGuestHypotheticalPosition: async () => null,
-			listCompletedDailyDates: async () => []
+			listCompletedDailyDates: async () => [],
+			listCompletedDailyResults: async () => []
 		};
 
 		const service = createShareService(shareRepo, sessionRepo, profileRepo, dailyRepo);

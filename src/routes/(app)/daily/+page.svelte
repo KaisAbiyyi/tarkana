@@ -9,6 +9,7 @@
 	import Badge from '$lib/components/primitives/Badge.svelte';
 	import Button from '$lib/components/primitives/Button.svelte';
 	import Card from '$lib/components/primitives/Card.svelte';
+	import DailyCalendar from '$lib/components/daily/DailyCalendar.svelte';
 
 	type Props = {
 		data: PageData;
@@ -178,6 +179,8 @@
 		</div>
 		<Button href="/leaderboard?tab=daily" variant="secondary" size="md">View Leaderboard →</Button>
 	</aside>
+
+	<DailyCalendar />
 
 	<!-- Information Cards -->
 	<div class="grid gap-6 md:grid-cols-3">
