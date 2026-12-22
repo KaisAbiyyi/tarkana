@@ -5,6 +5,7 @@
 	import type { ApiResponse } from '$lib/shared/types/api';
 	import type { StartDailyChallengeResult } from '$lib/server/challenge/daily-challenge-service';
 	import { getI18nContext } from '$lib/i18n/context';
+	import { clearFreshDailyStart, markFreshDailyStart } from '$lib/client/fresh-daily-start';
 	import { formatPercent, formatSeconds } from '$lib/shared/presentation/format';
 	import Badge from '$lib/components/primitives/Badge.svelte';
 	import Button from '$lib/components/primitives/Button.svelte';
@@ -60,11 +61,16 @@
 				return;
 			}
 
+			// A resumed session was not started just now, so it keeps the dialog.
+			if (!payload.data.isResumed) markFreshDailyStart(payload.data.sessionId);
+
 			// Redirect to arena with active session
 			await goto('/challenge');
 		} catch (e) {
 			errorMessage = (e as Error).message || 'Network error';
 		} finally {
+			// The arena reads the hint on mount; drop it if the navigation never got there.
+			clearFreshDailyStart();
 			loading = false;
 		}
 	}

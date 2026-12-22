@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Starting the Daily Challenge now opens the first question directly instead of the unfinished-session dialog; the dialog still appears when you return to an unfinished session.
 - Leaving an unfinished Daily Challenge now warns that discarding it uses up the day’s only attempt and asks for confirmation; a failed discard keeps the dialog open with an error, and the dialog is translated in all locales.
 
 ### Changed
