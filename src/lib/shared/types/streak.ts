@@ -33,3 +33,22 @@ export interface DailyStreakDto {
 	nextMilestone: number | null;
 	rulesVersion: number;
 }
+
+/** What completing one specific daily did to the streak. Display-only, server-derived. */
+export interface DailyStreakResultDto {
+	outcome: 'started' | 'extended' | 'restarted';
+	streakLength: number;
+	previousStreak: number;
+	freezesUsed: number;
+	freezeEarned: boolean;
+	freezesAvailable: number;
+	maxFreezes: number;
+	milestoneReached: number | null;
+	nextMilestone: number | null;
+}
+
+/** Streamed to the app header. */
+export interface HeaderStreak {
+	streak: DailyStreakDto;
+	secondsUntilReset: number;
+}

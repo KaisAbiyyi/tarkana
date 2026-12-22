@@ -13,9 +13,10 @@
 		children?: Snippet;
 		profile?: ProfileSummary | null;
 		section?: 'app' | 'admin';
+		headerStatus?: Snippet;
 	};
 
-	let { children, profile = null, section = 'app' }: Props = $props();
+	let { children, profile = null, section = 'app', headerStatus }: Props = $props();
 	const { t } = getI18nContext();
 
 	const appLinks = [
@@ -61,7 +62,7 @@
 		<div
 			class="page-shell flex flex-wrap items-center justify-between gap-3 py-3 lg:grid lg:grid-cols-[auto_1fr_auto] lg:gap-4"
 		>
-			<div class="flex items-center gap-3">
+			<div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-3 lg:flex-nowrap">
 				<BrandLogo
 					href={resolve(profile ? '/dashboard' : '/')}
 					size="sm"
@@ -73,8 +74,12 @@
 				{:else if profile?.rank && profile.rank !== 'Unranked'}
 					<RankBadge rank={profile.rank} />
 				{:else if !profile}
-					<Badge tone="neutral">{t('challenge.guestMode')}</Badge>
+					<!-- Tighter on phones so long translations still share the row with the streak. -->
+					<span class="max-sm:[&>*]:px-1.5 max-sm:[&>*]:text-[0.625rem]">
+						<Badge tone="neutral">{t('challenge.guestMode')}</Badge>
+					</span>
 				{/if}
+				{@render headerStatus?.()}
 			</div>
 
 			<button
@@ -94,7 +99,7 @@
 
 			<div class={`w-full lg:contents ${menuOpen ? 'block' : 'hidden'}`}>
 				<nav
-					class="flex flex-col gap-2 pt-2 lg:flex-row lg:flex-wrap lg:items-center lg:pt-0"
+					class="flex flex-col gap-2 pt-2 lg:flex-row lg:flex-wrap lg:items-center lg:gap-1 lg:pt-0"
 					aria-label={section === 'admin' ? t('nav.adminLabel') : t('nav.appLabel')}
 				>
 					{#each links as link (link.href)}
@@ -102,7 +107,7 @@
 							activePath === link.href ||
 							(link.href !== '/dashboard' && activePath.startsWith(link.href))}
 						<a
-							class={`border-2 px-3 py-2 text-sm font-black no-underline transition-transform hover:-translate-y-0.5 ${
+							class={`border-2 px-3 py-2 text-sm font-black no-underline transition-transform hover:-translate-y-0.5 lg:px-2 ${
 								isActive
 									? 'border-[var(--color-border)] bg-[var(--color-primary)] text-black shadow-[var(--shadow-hard-sm)]'
 									: 'border-transparent bg-transparent text-[var(--color-muted)] hover:border-[var(--color-border)] hover:bg-[var(--color-paper)] hover:text-black'
