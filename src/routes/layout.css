@@ -42,7 +42,7 @@
 	--space-10: 5rem;
 	--space-12: 6rem;
 	--radius-tight: 0.35rem;
-	--font-display: 'Bricolage Grotesque', sans-serif;
+	--font-display: 'Bricolage Grotesque Variable', sans-serif;
 	--font-sans: 'IBM Plex Sans', sans-serif;
 	font-family: var(--font-sans);
 	color: var(--color-ink);
