@@ -37,6 +37,10 @@ function headerProblems(header: HTMLElement, maxHeight = 85): string[] {
 	if (height > maxHeight) problems.push(`height ${Math.round(height)}px`);
 	const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
 	if (overflow > 0) problems.push(`${overflow}px horizontal scroll`);
+	const row = header.firstElementChild!;
+	if (row.scrollWidth > row.clientWidth) {
+		problems.push(`row ${row.scrollWidth - row.clientWidth}px too narrow`);
+	}
 
 	const items = [...header.querySelectorAll('a, button, select, p, [aria-label^="Rank"], form')]
 		.filter((item) => item.tagName !== 'FORM' || item.getAttribute('action') === '/auth/logout')
@@ -82,8 +86,8 @@ afterEach(() => {
 });
 
 describe('app header layout', () => {
-	// 1279/1280 and 1727/1728 are either side of where the navigation moves inline.
-	it.each([320, 768, 1024, 1279, 1280, 1440, 1727, 1728, 1920])(
+	// Signed out and players switch to inline navigation at 1280px, admins at 1440px.
+	it.each([320, 768, 1024, 1279, 1280, 1366, 1439, 1440, 1536, 1920])(
 		'stays on one row in every language at %ipx',
 		async (width) => {
 			expect(await failures(width)).toEqual([]);
@@ -91,17 +95,48 @@ describe('app header layout', () => {
 	);
 
 	it.each([
-		[1280, null],
-		[1728, player]
-	] as const)('shows every link inline without a menu button at %ipx', async (width, profile) => {
-		await page.viewport(width, 800);
-		const screen = render(Harness, { locale: 'ru', profile });
-		const links = screen.container.querySelectorAll('header nav a');
+		['signed out', null, 3, [1280, 1366, 1440, 1536]],
+		['signed in', player, 6, [1280, 1366, 1440, 1536]],
+		['admin', admin, 7, [1440, 1536]]
+	] as const)(
+		'shows every link inline to %s visitors in every language',
+		async (_name, profile, count, widths) => {
+			for (const width of widths) {
+				await page.viewport(width, 800);
+				for (const locale of LOCALES) {
+					const screen = render(Harness, { locale, profile });
+					const links = [...screen.container.querySelectorAll('header nav a')];
 
-		expect(links.length).toBe(profile ? 6 : 3);
-		for (const link of links) expect(visible(link)).toBe(true);
-		expect(visible(screen.container.querySelector('header button[aria-expanded]')!)).toBe(false);
-	});
+					expect(links.filter(visible).length, `${locale} at ${width}px`).toBe(count);
+					const button = screen.container.querySelector('header button[aria-expanded]')!;
+					expect(visible(button), `${locale} at ${width}px`).toBe(false);
+					screen.unmount();
+				}
+			}
+		}
+	);
+
+	// A desktop scrollbar takes about 17px from the page without changing the media query width.
+	it.each([
+		['signed in', player, 1280],
+		['admin', admin, 1440]
+	] as const)(
+		'leaves room for a scrollbar for %s players in every language',
+		async (_name, profile, width) => {
+			await page.viewport(width, 800);
+			const found: string[] = [];
+			for (const locale of LOCALES) {
+				document.documentElement.dir = getTextDirection(locale);
+				const screen = render(Harness, { locale, profile });
+				await document.fonts.ready;
+				const header = screen.container.querySelector('header')!;
+				header.style.width = `${width - 17}px`;
+				found.push(...headerProblems(header).map((problem) => `${locale}: ${problem}`));
+				screen.unmount();
+			}
+			expect(found).toEqual([]);
+		}
+	);
 
 	it('keeps the menu button and its aria-expanded state when collapsed', async () => {
 		await page.viewport(1024, 800);

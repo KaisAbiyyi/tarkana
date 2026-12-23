@@ -11,8 +11,13 @@
 			@slot;
 		}
 	}
-	@media (min-width: 1728px) {
+	@media (min-width: 1280px) {
 		[data-nav='account'] & {
+			@slot;
+		}
+	}
+	@media (min-width: 1440px) {
+		[data-nav='admin'] & {
 			@slot;
 		}
 	}

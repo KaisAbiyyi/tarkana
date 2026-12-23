@@ -57,11 +57,11 @@
 <div class="min-h-screen pb-10">
 	<a class="sr-only focus:not-sr-only" href="#main-content">{t('common.skipToContent')}</a>
 	<header
-		data-nav={profile ? 'account' : 'guest'}
+		data-nav={!profile ? 'guest' : profile.role === 'admin' ? 'admin' : 'account'}
 		class="sticky top-0 z-30 border-b-[3px] border-[var(--color-border)] bg-white/95 backdrop-blur"
 	>
 		<div
-			class="page-shell header-row flex flex-wrap items-center justify-between gap-3 py-3 inline-nav:grid inline-nav:grid-cols-[auto_1fr_auto] inline-nav:gap-4"
+			class="page-shell header-row flex flex-wrap items-center justify-between gap-3 py-3 inline-nav:grid inline-nav:grid-cols-[auto_1fr_auto] inline-nav:gap-3"
 		>
 			<div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-3 inline-nav:flex-nowrap">
 				<BrandLogo
@@ -73,8 +73,11 @@
 				{#if section === 'admin'}
 					<Badge tone="warning">{t('common.admin')}</Badge>
 				{:else if profile?.rank && profile.rank !== 'Unranked'}
-					<!-- Icon only on phones; the rank name stays available to screen readers. -->
-					<RankBadge rank={profile.rank} class="max-[479px]:[&>span]:sr-only" />
+					<!-- Icon only on phones and laptops; screen readers still get the rank name. -->
+					<RankBadge
+						rank={profile.rank}
+						class="max-[479px]:[&>span]:sr-only min-[1280px]:max-[1535px]:[&>span]:sr-only"
+					/>
 				{:else if !profile}
 					<!-- Tighter on phones so long translations still share the row with the streak. -->
 					<span class="max-sm:[&>*]:px-1.5 max-sm:[&>*]:text-[0.625rem]">
@@ -136,19 +139,28 @@
 					<LanguageSelector />
 					{#if profile}
 						<div
-							class="min-w-0 leading-tight inline-nav:max-w-60 inline-nav:border-l-[3px] inline-nav:border-[var(--color-border)] inline-nav:pl-3"
+							class="min-w-0 leading-tight inline-nav:border-l-[3px] inline-nav:border-[var(--color-border)] inline-nav:pl-3"
 							aria-label={t('nav.profileSummary')}
 						>
-							<p class="truncate text-sm font-black" title={profile.displayName}>
+							<p
+								class="truncate text-sm font-black inline-nav:max-w-36"
+								title={profile.displayName}
+							>
 								{profile.displayName}
 							</p>
-							<div class="mt-1 flex items-center gap-2 inline-nav:whitespace-nowrap">
+							<!-- Stacked when inline so the column stays narrow beside the navigation. -->
+							<div
+								class="mt-1 flex items-center gap-2 inline-nav:mt-0 inline-nav:flex-col inline-nav:items-start inline-nav:gap-0 inline-nav:whitespace-nowrap"
+							>
 								{#if profile.rank !== 'Unranked'}
 									<p class="text-xs font-bold text-[var(--color-muted)]">
 										{t('common.logicRating')}
 										{profile.rating}
 									</p>
-									<span class="text-xs text-[var(--color-muted)]" aria-hidden="true">&middot;</span>
+									<span
+										class="text-xs text-[var(--color-muted)] inline-nav:hidden"
+										aria-hidden="true">&middot;</span
+									>
 								{/if}
 								<form method="POST" action="/auth/logout" class="inline">
 									<button
@@ -188,10 +200,17 @@
 </div>
 
 <style>
-	/* The signed-in header needs more than the 1200px content column to fit on one row. */
-	@media (min-width: 1728px) {
-		header[data-nav='account'] .header-row {
-			width: min(1664px, calc(100% - 64px));
+	/* Signed-in headers carry too much for the 1200px content column, so they use the viewport. */
+	@media (min-width: 1280px) {
+		header:not([data-nav='guest']) .header-row {
+			width: min(1664px, calc(100% - 32px));
+		}
+
+		/* Narrower than the longest option; the closed select shows an ellipsis instead. */
+		header:not([data-nav='guest']) :global(.language-selector select) {
+			width: 7rem;
+			padding-inline: 0.5rem 0.25rem;
+			text-overflow: ellipsis;
 		}
 	}
 
