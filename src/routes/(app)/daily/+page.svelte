@@ -57,7 +57,7 @@
 			const payload = (await res.json()) as ApiResponse<StartDailyChallengeResult>;
 
 			if (!payload.ok) {
-				errorMessage = payload.error?.message ?? 'Failed to start daily challenge';
+				errorMessage = payload.error?.message ?? t('daily.startFailed');
 				return;
 			}
 
@@ -66,8 +66,8 @@
 
 			// Redirect to arena with active session
 			await goto('/challenge');
-		} catch (e) {
-			errorMessage = (e as Error).message || 'Network error';
+		} catch {
+			errorMessage = t('daily.startFailed');
 		} finally {
 			// The arena reads the hint on mount; drop it if the navigation never got there.
 			clearFreshDailyStart();
@@ -88,31 +88,30 @@
 				<p class="page-kicker">{t('label.daily')}</p>
 				<Badge tone="accent">UTC {status.date}</Badge>
 				{#if status.attemptStatus === 'completed'}
-					<Badge tone="success">Completed</Badge>
+					<Badge tone="success">{t('label.completed')}</Badge>
 				{:else if status.attemptStatus === 'in_progress'}
-					<Badge tone="warning">In Progress</Badge>
+					<Badge tone="warning">{t('daily.badgeInProgress')}</Badge>
 				{:else if status.attemptStatus === 'abandoned'}
-					<Badge tone="neutral">Forfeited</Badge>
+					<Badge tone="neutral">{t('daily.badgeForfeited')}</Badge>
 				{/if}
 			</div>
 
 			<h1 class="page-title">{t('label.daily')}</h1>
 			<p class="max-w-2xl text-lg font-semibold text-[var(--color-muted)]">
-				10 logic puzzles generated globally with immutable parameters. Every player in the world
-				plays the identical puzzle today. Strictly one official attempt per day.
+				{t('daily.intro')}
 			</p>
 
 			<div class="grid max-w-xl gap-3 sm:grid-cols-2">
 				<div class="border-[3px] border-[var(--color-border)] bg-[var(--color-paper)] p-4">
-					<p class="text-xs font-black text-[var(--color-muted)] uppercase">Next Challenge In</p>
+					<p class="text-xs font-black text-[var(--color-muted)] uppercase">{t('daily.nextIn')}</p>
 					<p class="font-mono text-3xl font-black text-[var(--color-text)]">
 						{formatCountdown(secondsLeft)}
 					</p>
 				</div>
 				<div class="border-[3px] border-[var(--color-border)] bg-[var(--color-primary)] p-4">
-					<p class="text-xs font-black text-[var(--color-text)] uppercase">Format</p>
+					<p class="text-xs font-black text-[var(--color-text)] uppercase">{t('daily.format')}</p>
 					<p class="text-2xl font-black text-[var(--color-text)]">
-						{status.totalQuestions} Questions
+						{t('daily.questionCount', { count: status.totalQuestions })}
 					</p>
 				</div>
 			</div>
@@ -131,28 +130,30 @@
 			{#if status.attemptStatus === 'not_started'}
 				<h3 class="text-xl font-black">{t('dashboard.startChallenge')}</h3>
 				<p class="mt-2 text-sm text-[var(--color-muted)]">
-					One official attempt per day. Your official attempt locks when started.
+					{t('daily.oneAttempt')}
 				</p>
 				<Button size="lg" class="mt-6 w-full" disabled={loading} onclick={handleStartDaily}>
-					{loading ? 'Preparing...' : 'Start Daily Challenge'}
+					{loading ? t('daily.preparing') : t('daily.start')}
 				</Button>
 			{:else if status.attemptStatus === 'in_progress'}
-				<h3 class="text-xl font-black">Challenge In Progress</h3>
+				<h3 class="text-xl font-black">{t('daily.inProgressTitle')}</h3>
 				<p class="mt-2 text-sm text-[var(--color-muted)]">
-					You have an active daily challenge session waiting for you.
+					{t('daily.inProgressBody')}
 				</p>
-				<Button href="/challenge" size="lg" class="mt-6 w-full">Resume Challenge</Button>
+				<Button href="/challenge" size="lg" class="mt-6 w-full">{t('daily.resume')}</Button>
 			{:else if status.attemptStatus === 'completed' && status.completedAttempt}
-				<h3 class="text-xl font-black">Today's Result</h3>
-				<p class="mt-1 text-sm text-[var(--color-muted)]">Official attempt completed!</p>
+				<h3 class="text-xl font-black">{t('daily.resultTitle')}</h3>
+				<p class="mt-1 text-sm text-[var(--color-muted)]">{t('daily.completedBody')}</p>
 
 				<div class="mt-4 grid grid-cols-2 gap-2 text-left">
 					<div class="border-2 border-[var(--color-border)] bg-white p-3">
-						<span class="text-xs font-bold text-[var(--color-muted)]">Score</span>
+						<span class="text-xs font-bold text-[var(--color-muted)]">{t('daily.score')}</span>
 						<p class="text-xl font-black">{status.completedAttempt.score}</p>
 					</div>
 					<div class="border-2 border-[var(--color-border)] bg-white p-3">
-						<span class="text-xs font-bold text-[var(--color-muted)]">Accuracy</span>
+						<span class="text-xs font-bold text-[var(--color-muted)]"
+							>{t('result.accuracyLabel')}</span
+						>
 						<p class="text-xl font-black">
 							{formatPercent(status.completedAttempt.accuracy, locale)}
 						</p>
@@ -160,14 +161,14 @@
 				</div>
 
 				<p class="mt-4 text-xs font-semibold text-[var(--color-muted)]">
-					Total solve time: {formatSeconds(status.completedAttempt.totalTimeSeconds, locale)}. Next
-					puzzle resets at 00:00 UTC.
+					{t('daily.solveTime', {
+						time: formatSeconds(status.completedAttempt.totalTimeSeconds, locale)
+					})}
 				</p>
 			{:else if status.attemptStatus === 'abandoned'}
-				<h3 class="text-xl font-black text-amber-700">Attempt Forfeited</h3>
+				<h3 class="text-xl font-black text-amber-700">{t('daily.forfeitedTitle')}</h3>
 				<p class="mt-2 text-sm text-[var(--color-muted)]">
-					Today's official attempt was forfeited. Check back after midnight UTC for the next daily
-					challenge!
+					{t('daily.forfeitedBody')}
 				</p>
 			{/if}
 		</div>
@@ -178,35 +179,35 @@
 		class="flex flex-col gap-4 border-[3px] border-[var(--color-border)] bg-[var(--color-paper)] p-6 shadow-[var(--shadow-hard-sm)] sm:flex-row sm:items-center sm:justify-between"
 	>
 		<div>
-			<h2 class="text-xl font-black">Today's Leaderboard</h2>
+			<h2 class="text-xl font-black">{t('daily.leaderboardTitle')}</h2>
 			<p class="mt-1 text-sm font-semibold text-[var(--color-muted)]">
-				See where you rank against players worldwide on today's identical puzzle.
+				{t('daily.leaderboardBody')}
 			</p>
 		</div>
-		<Button href="/leaderboard?tab=daily" variant="secondary" size="md">View Leaderboard →</Button>
+		<Button href="/leaderboard?tab=daily" variant="secondary" size="md"
+			>{t('daily.viewLeaderboard')}</Button
+		>
 	</aside>
 
 	<DailyCalendar />
 
 	<!-- Information Cards -->
 	<div class="grid gap-6 md:grid-cols-3">
-		<Card title="Global Determinism" description="Identical challenges worldwide">
+		<Card title={t('daily.determinismTitle')} description={t('daily.determinismSubtitle')}>
 			<p class="text-sm text-[var(--color-muted)]">
-				Every question, distractor, and timing is deterministically computed from an immutable
-				server-side snapshot.
+				{t('daily.determinismBody')}
 			</p>
 		</Card>
 
-		<Card title="Fair Competition" description="Unbiased difficulty">
+		<Card title={t('daily.fairTitle')} description={t('daily.fairSubtitle')}>
 			<p class="text-sm text-[var(--color-muted)]">
-				The daily challenge difficulty curve is standardized for all players and does not alter your
-				competitive Logic Rating.
+				{t('daily.fairBody')}
 			</p>
 		</Card>
 
-		<Card title="Daily Habit" description="Resets at 00:00:00 UTC">
+		<Card title={t('daily.habitTitle')} description={t('daily.habitSubtitle')}>
 			<p class="text-sm text-[var(--color-muted)]">
-				Solve daily to maintain consistency and prepare for ranked competitive matches.
+				{t('daily.habitBody')}
 			</p>
 		</Card>
 	</div>
