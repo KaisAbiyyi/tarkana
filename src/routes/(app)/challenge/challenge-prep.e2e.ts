@@ -1,5 +1,5 @@
 import { mkdir } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../e2e-test';
 
 const sessions = [
 	{ name: 'Quick Session', count: '5 questions', duration: 'About 1 minutes', id: 'quick' },

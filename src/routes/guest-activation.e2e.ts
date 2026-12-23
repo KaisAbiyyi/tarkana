@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './e2e-test';
 import * as devalue from 'devalue';
 
 test.describe('P1.1 Guest Activation & Claim Flow', () => {

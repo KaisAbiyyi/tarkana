@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './e2e-test';
 
 test.describe('P1.5 Shareable Results & Visual Badges E2E', () => {
 	test('complete challenge -> share modal -> public share page -> dynamic OG preview', async ({

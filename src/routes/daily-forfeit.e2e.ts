@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './e2e-test';
 
 test('guest is warned and must confirm before forfeiting an unfinished daily', async ({ page }) => {
 	const abandonRequests: string[] = [];

@@ -35,7 +35,8 @@ export function parseSymbolPrompt(
 	prompt: string,
 	locale: Locale = DEFAULT_LOCALE
 ): SymbolPrompt | null {
-	const match = /^[^:]+:\s*(.+)$/u.exec(prompt.trim());
+	// Chinese and Japanese prompts are stored with a full-width colon.
+	const match = /^[^:：]+[:：]\s*(.+)$/u.exec(prompt.trim());
 	if (!match) {
 		if (import.meta.env?.DEV)
 			console.warn(`[I18N] Missing translation for symbol prompt: ${prompt}`);
@@ -130,6 +131,37 @@ export function parseMissingElementPrompt(
 	};
 }
 
+const ALTERNATING_KEYS = ['explain.symbolAlternate', 'explain.symbolAlternate3'] as const;
+
+/**
+ * The alternating-symbol explanations are stored with raw shape tokens in them. Rebuilds one in
+ * the viewer's language, or returns the text as stored if it is not exactly one of those.
+ */
+export function localizeSymbolExplanation(
+	explanation: string,
+	locale: Locale = DEFAULT_LOCALE
+): string {
+	for (const key of ALTERNATING_KEYS) {
+		for (const stored of LOCALES) {
+			const names: string[] = [];
+			const source = translate(stored, key)
+				.replace(/[.*+?^$()|[\]\\]/g, '\\$&')
+				.replace(/\{(\w+)\}/g, (_, name: string) => {
+					names.push(name);
+					return '([a-z]+(?:-[a-z]+)?)';
+				});
+			const match = new RegExp(`^${source}$`, 'u').exec(explanation);
+			if (!match || !match.slice(1).every(isVisualSymbolToken)) continue;
+
+			const params = Object.fromEntries(
+				names.map((name, index) => [name, labelSymbolToken(match[index + 1]!, locale)])
+			);
+			return translate(locale, key, params);
+		}
+	}
+	return explanation;
+}
+
 export function symbolRotation(token: string): number {
 	if (!token.startsWith('triangle-') || !isVisualSymbolToken(token)) return 0;
 	const direction = token.slice('triangle-'.length) as TriangleDirection;
@@ -140,4 +172,4 @@ export function symbolRotation(token: string): number {
 		left: 270
 	}[direction];
 }
-import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from '$lib/i18n';
+import { DEFAULT_LOCALE, LOCALES, translate, type Locale, type MessageKey } from '$lib/i18n';

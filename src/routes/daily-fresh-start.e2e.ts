@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './e2e-test';
 
 // No answers are submitted: guest submits share a per-IP rate limit across the whole suite.
 test('fresh daily start opens the first question; returning shows the dialog', async ({ page }) => {

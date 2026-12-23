@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './e2e-test';
 
 test.describe('P1.4 Daily Leaderboard E2E', () => {
 	test('/leaderboard defaults to Daily tab and renders leaderboard view', async ({ page }) => {
