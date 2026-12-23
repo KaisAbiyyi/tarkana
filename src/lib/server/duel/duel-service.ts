@@ -29,7 +29,7 @@ import type {
 	DuelParticipant
 } from '$lib/server/db/schema';
 import type { ChallengeType } from '$lib/shared/constants/challenge';
-import { toActiveQuestionDto } from '$lib/server/sessions/dto';
+import { toActiveQuestionDto, toActiveQuestionMetadata } from '$lib/server/sessions/dto';
 import { generateSafeDuelPseudonym } from './pseudonyms';
 import { compareContenders, resolveDuelOutcome, type DuelOutcome } from './outcome';
 
@@ -183,7 +183,8 @@ export function createDuelService(
 				throw badRequest('Session has no questions to duel with');
 			}
 
-			// Construct immutable puzzle snapshot without reconstructive seeds or unsafe metadata
+			// Construct immutable puzzle snapshot without reconstructive seeds. Only the metadata the
+			// client payload allowlist permits is kept, so memory rounds can still be revealed.
 			const puzzleSnapshot: DailyPuzzleSnapshotQuestion[] = questions.map((q) => ({
 				orderIndex: q.orderIndex,
 				categoryId: q.categoryId,
@@ -194,7 +195,7 @@ export function createDuelService(
 				explanation: q.explanation,
 				difficultyScore: q.difficultyScore,
 				timeLimitSeconds: q.timeLimitSeconds,
-				metadata: {},
+				metadata: { ...toActiveQuestionMetadata(q.questionType, q.metadata) },
 				generatedSeed: ''
 			}));
 

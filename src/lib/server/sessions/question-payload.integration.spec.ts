@@ -79,14 +79,10 @@ describe.skipIf(!dbUrl)('Active question responses', () => {
 	}
 
 	/** Checks one serialized question against its stored row, field by field. */
-	function expectClientQuestion(
-		payload: Record<string, unknown>,
-		row: SessionQuestion,
-		options: { memoryFields: boolean } = { memoryFields: true }
-	) {
+	function expectClientQuestion(payload: Record<string, unknown>, row: SessionQuestion) {
 		const { choices, prompt, metadata, ...rest } = payload;
 		const { memorize, ...otherMetadata } = metadata as Record<string, unknown>;
-		const hasMemoryFields = options.memoryFields && row.questionType === 'memory_pattern';
+		const hasMemoryFields = row.questionType === 'memory_pattern';
 
 		expect(choices).toEqual(row.choices);
 		expect(prompt).toBe(row.prompt);
@@ -114,7 +110,7 @@ describe.skipIf(!dbUrl)('Active question responses', () => {
 	const serialize = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 	/** Answers every question, checking each active and next-question response on the way. */
-	async function playThrough(event: RequestEvent, sessionId: string, memoryFields = true) {
+	async function playThrough(event: RequestEvent, sessionId: string) {
 		const rows = await storedQuestions(sessionId);
 		const seenTypes = new Set<string>();
 
@@ -131,7 +127,7 @@ describe.skipIf(!dbUrl)('Active question responses', () => {
 			]);
 			const question = current.currentQuestion!;
 			const row = rows.get(question.sessionQuestionId)!;
-			expectClientQuestion(question, row, { memoryFields });
+			expectClientQuestion(question, row);
 			seenTypes.add(row.questionType);
 
 			const result = serialize(
@@ -150,7 +146,7 @@ describe.skipIf(!dbUrl)('Active question responses', () => {
 			]);
 			if (result.nextQuestion) {
 				const next = rows.get(result.nextQuestion.sessionQuestionId)!;
-				expectClientQuestion(result.nextQuestion, next, { memoryFields });
+				expectClientQuestion(result.nextQuestion, next);
 			}
 		}
 
@@ -204,7 +200,11 @@ describe.skipIf(!dbUrl)('Active question responses', () => {
 
 	it('duel start and resume, and the completed review', async () => {
 		const creator = guest();
-		const source = await start.start(creator, { challengeType: 'quick', seed: randomUUID() });
+		const source = await start.start(creator, {
+			challengeType: 'quick',
+			selectedMode: 'memory_pattern',
+			seed: randomUUID()
+		});
 		duelSourceId = source.sessionId;
 		sessionIds.push(source.sessionId);
 		await playThrough(creator, source.sessionId);
@@ -239,10 +239,10 @@ describe.skipIf(!dbUrl)('Active question responses', () => {
 			]);
 			expect(response.questions).toHaveLength(rows.size);
 			for (const question of [response.currentQuestion!, ...response.questions!]) {
-				// Duel snapshots are stored without metadata.
-				expectClientQuestion(question, rows.get(question.sessionQuestionId)!, {
-					memoryFields: false
-				});
+				const row = rows.get(question.sessionQuestionId)!;
+				// Duel snapshots keep only the reveal fields.
+				expect(Object.keys(row.metadata).sort()).toEqual(['memorize', 'revealSeconds']);
+				expectClientQuestion(question, row);
 			}
 		}
 	});
