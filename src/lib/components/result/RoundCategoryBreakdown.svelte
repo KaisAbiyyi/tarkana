@@ -93,12 +93,12 @@
 						{labelQuestionType(summary.strongestCategory.questionType, locale)}
 					</h3>
 					<p class="mt-1 text-xs font-bold text-emerald-800">
-						{summary.strongestCategory.correctAnswers} / {summary.strongestCategory.totalQuestions}
-						{t('result.questionsCount', { count: summary.strongestCategory.totalQuestions })} • {formatSeconds(
+						{summary.strongestCategory.correctAnswers} / {t('result.questionsCount', {
+							count: summary.strongestCategory.totalQuestions
+						})} • {t('result.avgTime')}: {formatSeconds(
 							summary.strongestCategory.averageTimeSeconds,
 							locale
 						)}
-						{t('result.avgTime').toLowerCase()}
 					</p>
 				</div>
 			{/if}
@@ -118,12 +118,12 @@
 						{labelQuestionType(summary.weakestCategory.questionType, locale)}
 					</h3>
 					<p class="mt-1 text-xs font-bold text-amber-800">
-						{summary.weakestCategory.correctAnswers} / {summary.weakestCategory.totalQuestions}
-						{t('result.questionsCount', { count: summary.weakestCategory.totalQuestions })} • {formatSeconds(
+						{summary.weakestCategory.correctAnswers} / {t('result.questionsCount', {
+							count: summary.weakestCategory.totalQuestions
+						})} • {t('result.avgTime')}: {formatSeconds(
 							summary.weakestCategory.averageTimeSeconds,
 							locale
 						)}
-						{t('result.avgTime').toLowerCase()}
 					</p>
 				</div>
 			{:else}
@@ -146,24 +146,26 @@
 
 	<!-- Category Details Grid -->
 	<div class="overflow-x-auto">
-		<table class="w-full border-collapse text-left text-sm font-semibold">
+		<table
+			class="w-full border-collapse text-start text-xs font-semibold wrap-normal hyphens-manual sm:text-sm"
+		>
 			<thead>
 				<tr
 					class="border-b-2 border-zinc-200 text-xs font-black text-[var(--color-muted)] uppercase"
 				>
-					<th class="py-2 pr-4">{t('result.categoryHeading')}</th>
-					<th class="px-4 py-2 text-center">{t('result.accuracyLabel')}</th>
-					<th class="px-4 py-2 text-center">{t('result.avgTime')}</th>
-					<th class="py-2 pl-4 text-right">{t('result.pointsHeading')}</th>
+					<th class="py-2 pe-1.5 text-start hyphens-auto sm:pe-4">{t('result.categoryHeading')}</th>
+					<th class="px-1 py-2 text-center hyphens-auto sm:px-4">{t('result.accuracyLabel')}</th>
+					<th class="px-1 py-2 text-center hyphens-auto sm:px-4">{t('result.avgTime')}</th>
+					<th class="py-2 ps-1.5 text-end sm:ps-4">{t('result.pointsHeading')}</th>
 				</tr>
 			</thead>
 			<tbody class="divide-y divide-zinc-100">
 				{#each summary.categories as cat (cat.questionType)}
 					<tr class="transition-colors hover:bg-zinc-50">
-						<td class="py-3 pr-4 font-black text-[var(--color-ink)]">
+						<td class="py-3 pe-1.5 font-black text-[var(--color-ink)] sm:pe-4">
 							{labelQuestionType(cat.questionType, locale)}
 						</td>
-						<td class="px-4 py-3 text-center">
+						<td class="px-1 py-3 text-center sm:px-4">
 							<span
 								class="inline-block font-black {cat.accuracy >= 80
 									? 'text-emerald-700'
@@ -177,11 +179,11 @@
 								({cat.correctAnswers}/{cat.totalQuestions})
 							</span>
 						</td>
-						<td class="px-4 py-3 text-center font-bold text-zinc-700">
+						<td class="px-1 py-3 text-center font-bold text-zinc-700 sm:px-4">
 							{formatSeconds(cat.averageTimeSeconds, locale)}
 						</td>
-						<td class="py-3 pl-4 text-right font-black text-black">
-							+{cat.totalScoreEarned}
+						<td class="py-3 ps-1.5 text-end font-black text-black sm:ps-4">
+							<span dir="ltr">+{cat.totalScoreEarned}</span>
 						</td>
 					</tr>
 				{/each}

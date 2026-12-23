@@ -13,6 +13,7 @@
 	import DailyStreakCelebration from '$lib/components/streak/DailyStreakCelebration.svelte';
 	import { analytics } from '$lib/client/analytics';
 	import { createDuelLink } from '$lib/client/create-duel';
+	import { createShareLink } from '$lib/client/create-share';
 	import type { QuestionType } from '$lib/shared/constants/challenge';
 
 	type Props = {
@@ -27,6 +28,7 @@
 	let isCreatingShare = $state(false);
 	let isCreatingDuel = $state(false);
 	let duelFailed = $state(false);
+	let shareFailed = $state(false);
 	let sharePublicId = $state<string | null>(null);
 	let shareUrl = $state<string | null>(null);
 	let shareAnalyticsId = $state<string | null>(null);
@@ -53,24 +55,17 @@
 		}
 
 		isCreatingShare = true;
-		try {
-			const res = await fetch('/api/share/create', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ sessionId: result.sessionId })
-			});
-			const body = await res.json();
-			if (body.ok && body.data) {
-				sharePublicId = body.data.publicId;
-				shareUrl = body.data.shareUrl;
-				shareAnalyticsId = body.data.analyticsShareId;
-				isShareModalOpen = true;
-			}
-		} catch {
-			/* ignore */
-		} finally {
-			isCreatingShare = false;
+		shareFailed = false;
+		const share = await createShareLink(result.sessionId);
+		if (share) {
+			sharePublicId = share.publicId;
+			shareUrl = share.shareUrl;
+			shareAnalyticsId = share.analyticsShareId;
+			isShareModalOpen = true;
+		} else {
+			shareFailed = true;
 		}
+		isCreatingShare = false;
 	}
 
 	async function handleChallengeFriend() {
@@ -109,8 +104,8 @@
 	<meta name="description" content={t('result.meta')} />
 </svelte:head>
 
-<section class="grid gap-8">
-	<header class="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
+<section class="grid grid-cols-1 gap-8 wrap-break-word hyphens-auto">
+	<header class="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
 		<div>
 			<p class="page-kicker">{t('result.completed')}</p>
 			<h1 class="page-title">{t('result.review')}</h1>
@@ -129,9 +124,16 @@
 				</div>
 			{/if}
 			{#if !result.isSuspicious}
-				<Button onclick={handleShare} variant="secondary" disabled={isCreatingShare}>
-					{isCreatingShare ? 'Loading...' : 'Share Result'}
-				</Button>
+				<div class="grid content-start gap-2">
+					<Button onclick={handleShare} variant="secondary" disabled={isCreatingShare}>
+						{isCreatingShare ? t('result.creatingShare') : t('result.shareResult')}
+					</Button>
+					{#if shareFailed}
+						<p role="alert" class="max-w-xs text-sm font-bold text-red-700">
+							{t('share.createFailed')}
+						</p>
+					{/if}
+				</div>
 			{/if}
 			<Button href="/challenge">{t('result.retry')}</Button>
 			<Button href="/leaderboard" variant="secondary">{t('nav.leaderboard')}</Button>
@@ -187,7 +189,7 @@
 
 	<RoundCategoryBreakdown review={result.review} onPracticeClick={handlePracticeCategory} />
 
-	<section class="grid gap-4">
+	<section class="grid grid-cols-1 gap-4">
 		<h2 class="text-3xl font-black">{t('result.questionReview')}</h2>
 		<QuestionReviewList review={result.review} onFilterChange={handleReviewFilterChange} />
 	</section>

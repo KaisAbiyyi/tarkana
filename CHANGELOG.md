@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Result page: the share button, its loading state and the score label are now
+  translated, the page no longer scrolls sideways at 320 px in any language, the
+  share dialog's social buttons have readable contrast, and a failed share link
+  shows a message and can be retried. Refs #107. (#107)
 - The share dialog, including the copied result text, and the duel buttons on the
   result page are translated in all 12 languages. When a duel link cannot be
   created, both places now say so and let the player retry. Refs #104. (#104)
