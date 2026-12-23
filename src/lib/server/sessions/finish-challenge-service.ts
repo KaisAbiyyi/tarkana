@@ -31,7 +31,7 @@ import { resolveCompletedRank, isRankPromotion, getRankProgress } from '$lib/ser
 import { calculateSessionScore } from '$lib/server/scoring/scoring';
 import { detectSuspiciousSession } from '$lib/server/scoring/suspicious-session';
 import { toResultQuestionReviewDto } from '$lib/server/sessions/dto';
-import { presentSessionQuestion } from '$lib/server/challenge/daily-localization';
+import { presentSessionQuestion } from '$lib/server/challenge/question-localization';
 import { getAnalyticsService } from '$lib/server/analytics/analytics-service';
 import { getOrSetDistinctId } from '$lib/server/analytics/distinct-id';
 import { createDailyStreakService } from '$lib/server/streak/daily-streak-service';

@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Duel participants now read prompts, option text and explanations in their own language during play, on resume and in the result review, whatever language the duel was created in. The stored snapshot, submitted values and scoring are unchanged, and no schema change is needed. (#104)
+- The `/daily` page is now translated in all 12 languages, including the start button, the attempt states and the information cards. (#104)
 - Guests on one network (a classroom or office) no longer share one request quota: each guest now has their own per-minute limit on the game endpoints, with a higher per-address ceiling across all guests. Signed-in limits are unchanged.
 - Daily Challenge prompts, options and explanations are now shown in the player's language during play, on resume and in the result review. The stored snapshot, option order, submitted values and scoring are unchanged; active and review questions gain an additive `choiceLabels` field where option text differs. Text that does not match a current question template is shown as stored (English). (#98)
 - Duel memory questions now show the timed reveal and then hide it, like a normal round. Duel snapshots keep only the two presentation fields (`memorize`, `revealSeconds`); duels created earlier still load, without a reveal. (#97)

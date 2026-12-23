@@ -10,7 +10,7 @@ import {
 	type ProfileRepository
 } from '$lib/server/db/repositories/profile-repository';
 import { toActiveQuestionDto } from '$lib/server/sessions/dto';
-import { presentSessionQuestion } from '$lib/server/challenge/daily-localization';
+import { presentSessionQuestion } from '$lib/server/challenge/question-localization';
 
 export type ActiveChallengeResult = {
 	hasActive: boolean;

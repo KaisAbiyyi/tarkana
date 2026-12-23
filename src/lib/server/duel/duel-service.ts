@@ -26,10 +26,12 @@ import {
 import type {
 	ChallengeSession,
 	DailyPuzzleSnapshotQuestion,
-	DuelParticipant
+	DuelParticipant,
+	SessionQuestion
 } from '$lib/server/db/schema';
 import type { ChallengeType } from '$lib/shared/constants/challenge';
 import { toActiveQuestionDto, toActiveQuestionMetadata } from '$lib/server/sessions/dto';
+import { presentSessionQuestion } from '$lib/server/challenge/question-localization';
 import { generateSafeDuelPseudonym } from './pseudonyms';
 import { compareContenders, resolveDuelOutcome, type DuelOutcome } from './outcome';
 
@@ -414,6 +416,10 @@ export function createDuelService(
 				throw notFound('Duel invitation has been revoked');
 			}
 
+			// The snapshot is in the creator's language; each participant reads it in their own.
+			const present = (question: SessionQuestion) =>
+				presentSessionQuestion(toActiveQuestionDto(question), 'duel', event.locals.locale);
+
 			const profile = await getOptionalProfile(event, profileRepository);
 			let guestToken = getGuestToken(event);
 			if (!profile && !guestToken) {
@@ -484,8 +490,8 @@ export function createDuelService(
 				return {
 					status: 'resumed',
 					sessionId: spawnResult.participant.sessionId,
-					currentQuestion: toActiveQuestionDto(nextQuestion),
-					questions: spawnResult.questions.map((q) => toActiveQuestionDto(q)),
+					currentQuestion: present(nextQuestion),
+					questions: spawnResult.questions.map(present),
 					isResumed: true
 				};
 			}
@@ -512,8 +518,8 @@ export function createDuelService(
 			return {
 				status: 'started',
 				sessionId: spawnResult.session.id,
-				currentQuestion: toActiveQuestionDto(firstQuestion),
-				questions: spawnResult.questions.map((q) => toActiveQuestionDto(q)),
+				currentQuestion: present(firstQuestion),
+				questions: spawnResult.questions.map(present),
 				isResumed: false
 			};
 		},

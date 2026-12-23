@@ -8,7 +8,7 @@ import {
 } from '$lib/server/sessions/guest-token';
 import { conflict } from '$lib/server/errors';
 import { toActiveQuestionDto } from '$lib/server/sessions/dto';
-import { presentSessionQuestion } from '$lib/server/challenge/daily-localization';
+import { presentSessionQuestion } from '$lib/server/challenge/question-localization';
 import type { ActiveQuestionDto } from '$lib/server/challenge/types';
 import {
 	createDailyRepository,

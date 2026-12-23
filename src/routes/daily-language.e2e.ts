@@ -4,6 +4,10 @@ import { expect, test } from './e2e-test';
 const ENGLISH =
 	/Find the next|Memorize the sequence|solved more|is left of|did not take|the switch is on|immediately|sequence:|Who (solved|took|told|is)|The (order|selected|answer|hidden|two|switch|full)|first appeared|Symbol \d was|is above/;
 
+/** Fixed text of the daily landing page in English. */
+const ENGLISH_PAGE =
+	/logic puzzles|Next Challenge|Questions|official attempt|Start Daily|Leaderboard|Determinism|Fair Competition|Daily Habit|Resume Challenge|Today’s|Forfeited|In Progress|Completed/i;
+
 test('a daily in another language is localized in play, on resume and in the review', async ({
 	page,
 	context,
@@ -16,8 +20,8 @@ test('a daily in another language is localized in play, on resume and in the rev
 
 	await page.goto('/daily');
 	await page.waitForLoadState('networkidle');
-	// The daily landing page itself is not translated yet.
-	await page.getByRole('button', { name: 'Start Daily Challenge' }).click();
+	await expect(page.locator('main')).not.toContainText(ENGLISH_PAGE);
+	await page.getByRole('button', { name: 'Mulai Tantangan Harian' }).click();
 	await expect(page).toHaveURL(/\/challenge$/);
 
 	const prompt = page.locator('.live-main h2').first();
@@ -57,4 +61,29 @@ test('a daily in another language is localized in play, on resume and in the rev
 		await expect(card.getByText('Penjelasan')).toBeVisible();
 		await expect(card).not.toHaveText(ENGLISH);
 	}
+
+	await page.goto('/daily');
+	await page.waitForLoadState('networkidle');
+	await expect(page.getByRole('heading', { name: 'Hasil hari ini' })).toBeVisible();
+	await expect(page.locator('main')).not.toContainText(ENGLISH_PAGE);
+});
+
+test('the in-progress and forfeited states of the daily page are localized', async ({
+	page,
+	context,
+	baseURL
+}) => {
+	await context.addCookies([{ name: 'tarkana-locale', value: 'id', url: baseURL! }]);
+	const started = await page.request.post('/api/challenge/daily/start');
+	const { data } = await started.json();
+	const main = page.locator('main');
+
+	await page.goto('/daily');
+	await expect(page.getByRole('link', { name: 'Lanjutkan Tantangan' })).toBeVisible();
+	await expect(main).not.toContainText(ENGLISH_PAGE);
+
+	await page.request.post('/api/challenge/abandon', { data: { sessionId: data.sessionId } });
+	await page.reload();
+	await expect(page.getByRole('heading', { name: 'Percobaan hangus' })).toBeVisible();
+	await expect(main).not.toContainText(ENGLISH_PAGE);
 });
