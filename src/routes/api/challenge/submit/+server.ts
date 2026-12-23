@@ -1,19 +1,13 @@
 import type { RequestHandler } from './$types';
 import { jsonError, jsonOk, readJsonBody, requireObjectBody } from '$lib/server/api/response';
 import { createSubmitAnswerService } from '$lib/server/sessions/submit-answer-service';
-import { enforceRateLimit } from '$lib/server/security/rate-limit';
+import { enforceGuestLimit, enforceUserOrIpLimit } from '$lib/server/security/guest-rate-limit';
 import { requireUuid } from '$lib/shared/validation/common';
 import { ValidationError } from '$lib/shared/validation/common';
 
 export const POST: RequestHandler = async (event) => {
 	try {
-		const clientIp =
-			typeof event.getClientAddress === 'function' ? event.getClientAddress() : '127.0.0.1';
-		const user = await event.locals.getUser();
-		const rateLimitKey = user
-			? `user:${user.id}:challenge-submit`
-			: `ip:${clientIp}:challenge-submit`;
-		await enforceRateLimit(rateLimitKey, { maxRequests: 60, windowMs: 60 * 1000 });
+		await enforceUserOrIpLimit(event, 'challenge-submit');
 
 		const input = await readJsonBody(event, (body) => {
 			const data = requireObjectBody(body);
@@ -24,7 +18,12 @@ export const POST: RequestHandler = async (event) => {
 				timeSpentSeconds: parseTimeSpent(data.timeSpentSeconds)
 			};
 		});
-		return jsonOk(await createSubmitAnswerService().submit(event, input));
+		return jsonOk(
+			await createSubmitAnswerService().submit(event, {
+				...input,
+				limitGuest: (guestTokenHash) => enforceGuestLimit('challenge-submit', guestTokenHash)
+			})
+		);
 	} catch (error) {
 		return jsonError(error, event.locals.locale);
 	}
