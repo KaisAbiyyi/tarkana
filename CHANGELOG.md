@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The duel page (invitation, rules, sharing, revoking, head-to-head comparison,
+  standings, page title and description) is now translated in all 12 languages,
+  and fits a 320 px screen, including right-to-left Arabic. Refs #104. (#104)
 - Duel participants now read prompts, option text and explanations in their own language during play, on resume and in the result review, whatever language the duel was created in. The stored snapshot, submitted values and scoring are unchanged, and no schema change is needed. (#104)
 - The `/daily` page is now translated in all 12 languages, including the start button, the attempt states and the information cards. (#104)
 - Guests on one network (a classroom or office) no longer share one request quota: each guest now has their own per-minute limit on the game endpoints, with a higher per-address ceiling across all guests. Signed-in limits are unchanged.

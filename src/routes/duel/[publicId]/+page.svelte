@@ -30,14 +30,14 @@
 
 	let pageTitle = $derived(
 		isPreGame
-			? `Logic Duel Challenge from ${duelView.creatorDisplayName} | Tarkana`
-			: `Head-to-Head Duel Results | Tarkana`
+			? t('duelPage.metaTitleInvite', { name: duelView.creatorDisplayName })
+			: t('duelPage.metaTitleResults')
 	);
 
 	let pageDescription = $derived(
 		isPreGame
-			? `${duelView.creatorDisplayName} has challenged you to an asynchronous logic duel on Tarkana. Can you beat their score on the exact same puzzles?`
-			: `View the head-to-head results and group standings for this Tarkana logic duel.`
+			? t('duelPage.metaDescInvite', { name: duelView.creatorDisplayName })
+			: t('duelPage.metaDescResults')
 	);
 
 	let accepting = $state(false);
@@ -83,15 +83,15 @@
 			const result = await response.json();
 
 			if (!response.ok || !result.ok) {
-				acceptError = result.error?.message || 'Failed to accept duel. Please try again.';
+				acceptError = result.error?.message || t('duelPage.acceptFailed');
 				accepting = false;
 				return;
 			}
 
 			const sessionId = result.data.sessionId;
 			await goto(`/challenge?session=${sessionId}`);
-		} catch (e: any) {
-			acceptError = e?.message || 'Network error occurred while accepting duel.';
+		} catch {
+			acceptError = t('duelPage.acceptNetworkError');
 			accepting = false;
 		}
 	}
@@ -112,11 +112,7 @@
 	}
 
 	async function handleRevoke() {
-		if (
-			!confirm(
-				'Are you sure you want to revoke this duel invitation? No new players will be able to accept it.'
-			)
-		) {
+		if (!confirm(t('duelPage.revokeConfirm'))) {
 			return;
 		}
 
@@ -131,10 +127,10 @@
 			if (res.ok && result.ok) {
 				revoked = true;
 			} else {
-				alert(result.error?.message || 'Failed to revoke duel.');
+				alert(result.error?.message || t('duelPage.revokeFailed'));
 			}
 		} catch {
-			alert('Network error while revoking duel.');
+			alert(t('duelPage.revokeNetworkError'));
 		} finally {
 			revoking = false;
 		}
@@ -164,7 +160,7 @@
 
 <PublicShell>
 	<div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-		<div class="grid gap-8">
+		<div class="grid grid-cols-1 gap-8">
 			{#if duelView.state === 'pre_game'}
 				<!-- Pre-Game Blind Duel Invitation View -->
 				{@const preGame = duelView}
@@ -172,26 +168,28 @@
 				<header class="grid gap-3">
 					<div class="flex flex-wrap items-center gap-2">
 						<Badge tone="accent">
-							{labelChallengeType(preGame.sourceChallengeType, locale).toUpperCase()} DUEL
+							{t('duelPage.typeBadge', {
+								type: labelChallengeType(preGame.sourceChallengeType, locale)
+							})}
 						</Badge>
 						<Badge tone="neutral">
-							{preGame.totalQuestions} PUZZLES
+							{t('duelPage.puzzleCount', { count: preGame.totalQuestions })}
 						</Badge>
 						{#if preGame.isExpired}
-							<Badge tone="accent">EXPIRED</Badge>
+							<Badge tone="accent">{t('duelPage.expiredBadge')}</Badge>
 						{/if}
 					</div>
 
 					<h1 class="text-3xl font-black tracking-tight text-[var(--color-foreground)] sm:text-4xl">
 						{#if preGame.isCreator}
-							Your Logic Duel is Ready to Share
+							{t('duelPage.shareReady')}
 						{:else}
 							{t('duel.invitedYou', { name: preGame.creatorDisplayName })}
 						{/if}
 					</h1>
 
 					<p class="text-base font-medium text-[var(--color-muted)]">
-						Can you solve the exact same puzzle sequence faster and with higher accuracy?
+						{t('duelPage.subtitle')}
 					</p>
 				</header>
 
@@ -205,23 +203,22 @@
 							<h2
 								class="text-base font-black tracking-wide text-[var(--color-foreground)] uppercase"
 							>
-								Blind Duel Rules
+								{t('duelPage.rulesTitle')}
 							</h2>
 							<p class="mt-1 text-sm text-[var(--color-foreground)]">
 								{t('duel.blindNotice')}
-								You will face the identical puzzles in the same order. Complete your attempt to reveal
-								the head-to-head comparison!
+								{t('duelPage.rulesBody')}
 							</p>
 						</div>
 					</div>
 				</div>
 
 				<!-- Action / Acceptance Card -->
-				<Card title="Duel Acceptance" tone="accent">
+				<Card title={t('duelPage.acceptanceTitle')} tone="accent">
 					{#if preGame.isCreator}
 						<div class="grid gap-4 py-2">
 							<p class="text-base font-bold text-[var(--color-foreground)]">
-								Share this invite link with your friends or community:
+								{t('duelPage.shareLinkPrompt')}
 							</p>
 							<div class="flex flex-col items-stretch gap-3 sm:flex-row">
 								<input
@@ -229,28 +226,29 @@
 									readonly
 									value={duelPageUrl}
 									class="flex-1 border-2 border-[var(--color-border)] bg-white px-3 py-2 font-mono text-sm text-[var(--color-foreground)] shadow-[2px_2px_0_0_var(--color-border)] select-all"
-									aria-label="Duel Invite URL"
+									aria-label={t('duelPage.inviteUrlLabel')}
+									dir="ltr"
 								/>
 								<Button variant="primary" onclick={handleCopyLink}>
-									{copied ? 'Link Copied! ✓' : 'Copy Invite Link'}
+									{copied ? t('duelPage.linkCopied') : t('duelPage.copyInviteLink')}
 								</Button>
 							</div>
 
 							<div class="mt-4 flex flex-wrap items-center gap-3">
-								<Button href="/challenge" variant="secondary">Play Another Challenge</Button>
+								<Button href="/challenge" variant="secondary">{t('duelPage.playAnother')}</Button>
 								{#if !revoked}
 									<Button variant="ghost" onclick={handleRevoke} disabled={revoking}>
-										{revoking ? 'Revoking...' : 'Revoke Invitation'}
+										{revoking ? t('duelPage.revoking') : t('duelPage.revokeInvitation')}
 									</Button>
 								{:else}
-									<Badge tone="accent">Invitation Revoked</Badge>
+									<Badge tone="accent">{t('duelPage.invitationRevoked')}</Badge>
 								{/if}
 							</div>
 						</div>
 					{:else if preGame.hasAttemptInProgress}
 						<div class="grid gap-4 py-2">
 							<p class="text-base font-bold text-[var(--color-foreground)]">
-								You have an in-progress attempt for this duel!
+								{t('duelPage.attemptInProgress')}
 							</p>
 							{#if acceptError}
 								<div
@@ -261,7 +259,7 @@
 							{/if}
 							<div>
 								<Button variant="primary" onclick={handleAccept} disabled={accepting}>
-									{accepting ? 'Resuming Duel...' : 'Resume Duel Attempt'}
+									{accepting ? t('duelPage.resuming') : t('duelPage.resumeAttempt')}
 								</Button>
 							</div>
 						</div>
@@ -271,11 +269,10 @@
 								{t('duel.expired')}
 							</p>
 							<p class="text-sm text-[var(--color-muted)]">
-								Duel invitations expire after 7 days to keep leaderboards fresh. You can still test
-								your reasoning in a solo challenge.
+								{t('duelPage.expiryExplain')}
 							</p>
 							<div>
-								<Button href="/challenge" variant="primary">Start a Solo Challenge</Button>
+								<Button href="/challenge" variant="primary">{t('duelPage.startSolo')}</Button>
 							</div>
 						</div>
 					{:else}
@@ -289,13 +286,12 @@
 							{/if}
 
 							<p class="text-sm text-[var(--color-muted)]">
-								Once accepted, your duel session will begin immediately with identical time limits
-								per question.
+								{t('duelPage.acceptNotice')}
 							</p>
 
 							<div>
 								<Button variant="primary" onclick={handleAccept} disabled={accepting}>
-									{accepting ? 'Starting Duel...' : t('duel.acceptCta')}
+									{accepting ? t('duelPage.starting') : t('duel.acceptCta')}
 								</Button>
 							</div>
 						</div>
@@ -308,10 +304,12 @@
 				<header class="grid gap-3">
 					<div class="flex flex-wrap items-center gap-2">
 						<Badge tone="accent">
-							{labelChallengeType(comp.sourceChallengeType, locale).toUpperCase()} DUEL
+							{t('duelPage.typeBadge', {
+								type: labelChallengeType(comp.sourceChallengeType, locale)
+							})}
 						</Badge>
 						<Badge tone="neutral">
-							{comp.totalQuestions} PUZZLES
+							{t('duelPage.puzzleCount', { count: comp.totalQuestions })}
 						</Badge>
 					</div>
 
@@ -345,11 +343,11 @@
 								</h2>
 								<p class="mt-1 text-sm font-bold text-[var(--color-foreground)]">
 									{#if outcome === 'win'}
-										You outperformed {comp.creatorDisplayName} across score, accuracy, and solve speed!
+										{t('duelPage.winBody', { name: comp.creatorDisplayName })}
 									{:else if outcome === 'loss'}
-										{comp.creatorDisplayName} set a formidable benchmark. Can you beat it next time?
+										{t('duelPage.lossBody', { name: comp.creatorDisplayName })}
 									{:else}
-										An absolute deadlock! You and {comp.creatorDisplayName} tied across all criteria.
+										{t('duelPage.drawBody', { name: comp.creatorDisplayName })}
 									{/if}
 								</p>
 							</div>
@@ -358,13 +356,16 @@
 				{/if}
 
 				<!-- Head-to-Head Side-by-Side Cards -->
-				<div class="grid gap-6 md:grid-cols-2">
+				<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
 					<!-- Challenger Card -->
-					<Card title={`Challenger: ${comp.creatorDisplayName}`} tone="accent">
+					<Card
+						title={t('duelPage.challengerTitle', { name: comp.creatorDisplayName })}
+						tone="accent"
+					>
 						<div class="grid gap-4">
 							<div>
 								<p class="text-xs font-black text-[var(--color-muted)] uppercase">
-									Reasoning Score
+									{t('duelPage.reasoningScore')}
 								</p>
 								<p class="text-5xl font-black text-[var(--color-foreground)]">
 									{comp.creatorScore}
@@ -373,13 +374,17 @@
 
 							<div class="grid grid-cols-2 gap-3">
 								<div class="border-2 border-[var(--color-border)] bg-white p-3">
-									<p class="text-xs font-black text-[var(--color-muted)] uppercase">Accuracy</p>
+									<p class="text-xs font-black text-[var(--color-muted)] uppercase">
+										{t('duelPage.accuracy')}
+									</p>
 									<p class="text-xl font-black text-[var(--color-foreground)]">
 										{formatPercent(comp.creatorAccuracy, locale)}
 									</p>
 								</div>
 								<div class="border-2 border-[var(--color-border)] bg-white p-3">
-									<p class="text-xs font-black text-[var(--color-muted)] uppercase">Total Time</p>
+									<p class="text-xs font-black text-[var(--color-muted)] uppercase">
+										{t('duelPage.totalTime')}
+									</p>
 									<p class="text-xl font-black text-[var(--color-foreground)]">
 										{formatSeconds(comp.creatorTotalTimeSeconds, locale)}
 									</p>
@@ -389,7 +394,7 @@
 							<!-- Question Outcome Tiles -->
 							<div>
 								<p class="mb-2 text-xs font-black text-[var(--color-muted)] uppercase">
-									Puzzle Outcomes
+									{t('duelPage.puzzleOutcomes')}
 								</p>
 								<div class="flex flex-wrap gap-2">
 									{#each comp.creatorQuestions as q (q.orderIndex)}
@@ -397,7 +402,16 @@
 											class="flex h-9 w-9 items-center justify-center border-2 border-[var(--color-border)] text-sm font-black shadow-[2px_2px_0_0_var(--color-border)] {q.isCorrect
 												? 'bg-green-500 text-white'
 												: 'bg-red-500 text-white'}"
-											title={`Question ${q.orderIndex + 1}: ${q.isCorrect ? 'Correct' : 'Incorrect'}`}
+											role="img"
+											title={t(q.isCorrect ? 'duelPage.tileCorrect' : 'duelPage.tileIncorrect', {
+												number: q.orderIndex + 1
+											})}
+											aria-label={t(
+												q.isCorrect ? 'duelPage.tileCorrect' : 'duelPage.tileIncorrect',
+												{
+													number: q.orderIndex + 1
+												}
+											)}
 										>
 											{q.isCorrect ? '✓' : '✕'}
 										</div>
@@ -410,24 +424,28 @@
 					<!-- Participant Card -->
 					{#if comp.userParticipant}
 						{@const p = comp.userParticipant}
-						<Card title={`Your Result: ${p.displayName}`} tone="default">
+						<Card title={t('duelPage.yourResultTitle', { name: p.displayName })} tone="default">
 							<div class="grid gap-4">
 								<div>
 									<p class="text-xs font-black text-[var(--color-muted)] uppercase">
-										Reasoning Score
+										{t('duelPage.reasoningScore')}
 									</p>
 									<p class="text-5xl font-black text-[var(--color-foreground)]">{p.score ?? 0}</p>
 								</div>
 
 								<div class="grid grid-cols-2 gap-3">
 									<div class="border-2 border-[var(--color-border)] bg-white p-3">
-										<p class="text-xs font-black text-[var(--color-muted)] uppercase">Accuracy</p>
+										<p class="text-xs font-black text-[var(--color-muted)] uppercase">
+											{t('duelPage.accuracy')}
+										</p>
 										<p class="text-xl font-black text-[var(--color-foreground)]">
 											{formatPercent(p.accuracy ?? 0, locale)}
 										</p>
 									</div>
 									<div class="border-2 border-[var(--color-border)] bg-white p-3">
-										<p class="text-xs font-black text-[var(--color-muted)] uppercase">Total Time</p>
+										<p class="text-xs font-black text-[var(--color-muted)] uppercase">
+											{t('duelPage.totalTime')}
+										</p>
 										<p class="text-xl font-black text-[var(--color-foreground)]">
 											{formatSeconds(p.totalTimeSeconds ?? 0, locale)}
 										</p>
@@ -436,21 +454,20 @@
 
 								<div class="border-2 border-[var(--color-border)] bg-[var(--color-background)] p-3">
 									<p class="text-xs font-bold text-[var(--color-muted)]">
-										Duel sessions are unrated. No competitive Logic Rating or rank was altered.
+										{t('duelPage.unrated')}
 									</p>
 								</div>
 							</div>
 						</Card>
 					{:else}
-						<Card title="Invite Others to Compete" tone="default">
+						<Card title={t('duelPage.inviteOthersTitle')} tone="default">
 							<div class="grid gap-4">
 								<p class="text-sm text-[var(--color-muted)]">
-									As the creator, you can invite more opponents to solve your puzzle set and compete
-									for top rank on this duel leaderboard.
+									{t('duelPage.inviteOthersBody')}
 								</p>
 								<div>
 									<Button variant="primary" onclick={handleCopyLink}>
-										{copied ? 'Link Copied! ✓' : 'Copy Duel Link'}
+										{copied ? t('duelPage.linkCopied') : t('duelPage.copyDuelLink')}
 									</Button>
 								</div>
 							</div>
@@ -460,31 +477,34 @@
 
 				<!-- Head-to-Head Puzzle Outcome Matrix -->
 				{#if comp.questionMatrix && comp.questionMatrix.length > 0}
-					<Card title="Head-to-Head Puzzle Breakdown" tone="default">
-						<div class="grid gap-3">
+					<Card title={t('duelPage.breakdownTitle')} tone="default">
+						<div class="grid grid-cols-1 gap-3">
 							<p class="text-xs font-bold text-[var(--color-muted)]">
-								Question-by-question comparative breakdown. Identical puzzle seed and time limits.
+								{t('duelPage.breakdownNote')}
 							</p>
 							<div class="overflow-x-auto">
-								<table class="w-full border-collapse text-left" aria-label="Puzzle Outcome Matrix">
+								<table
+									class="w-full border-collapse text-start"
+									aria-label={t('duelPage.matrixLabel')}
+								>
 									<thead>
 										<tr class="border-b-2 border-[var(--color-border)]">
 											<th class="px-3 py-2 text-xs font-black text-[var(--color-muted)] uppercase"
-												>Puzzle</th
+												>{t('duelPage.colPuzzle')}</th
 											>
 											<th class="px-3 py-2 text-xs font-black text-[var(--color-muted)] uppercase">
-												{comp.creatorDisplayName} (Challenger)
+												{t('duelPage.colChallenger', { name: comp.creatorDisplayName })}
 											</th>
 											{#if comp.userParticipant}
 												<th
 													class="px-3 py-2 text-xs font-black text-[var(--color-muted)] uppercase"
 												>
-													{comp.userParticipant.displayName} (You)
+													{t('duelPage.colYou', { name: comp.userParticipant.displayName })}
 												</th>
 												<th
-													class="px-3 py-2 text-right text-xs font-black text-[var(--color-muted)] uppercase"
+													class="px-3 py-2 text-end text-xs font-black text-[var(--color-muted)] uppercase"
 												>
-													Point Outcome
+													{t('duelPage.pointOutcome')}
 												</th>
 											{/if}
 										</tr>
@@ -493,10 +513,14 @@
 										{#each comp.questionMatrix as item (item.orderIndex)}
 											<tr>
 												<td class="px-3 py-2.5 text-sm font-black">
-													Puzzle #{item.orderIndex + 1}
+													{t('duelPage.puzzleNumber', { number: item.orderIndex + 1 })}
 												</td>
 												<td class="px-3 py-2.5 text-sm font-bold">
 													<span
+														role="img"
+														aria-label={t(
+															item.creatorCorrect ? 'duelPage.correct' : 'duelPage.incorrect'
+														)}
 														class="inline-flex h-7 w-7 items-center justify-center border-2 border-[var(--color-border)] font-black shadow-[1px_1px_0_0_var(--color-border)] {item.creatorCorrect
 															? 'bg-green-500 text-white'
 															: 'bg-red-500 text-white'}"
@@ -508,6 +532,12 @@
 													<td class="px-3 py-2.5 text-sm font-bold">
 														{#if item.participantCorrect !== null}
 															<span
+																role="img"
+																aria-label={t(
+																	item.participantCorrect
+																		? 'duelPage.correct'
+																		: 'duelPage.incorrect'
+																)}
 																class="inline-flex h-7 w-7 items-center justify-center border-2 border-[var(--color-border)] font-black shadow-[1px_1px_0_0_var(--color-border)] {item.participantCorrect
 																	? 'bg-green-500 text-white'
 																	: 'bg-red-500 text-white'}"
@@ -518,17 +548,22 @@
 															<span class="text-xs text-[var(--color-muted)]">—</span>
 														{/if}
 													</td>
-													<td class="px-3 py-2.5 text-right text-xs font-black">
+													<td class="px-3 py-2.5 text-end text-xs font-black">
 														{#if item.participantCorrect === null}
 															<span class="text-[var(--color-muted)]">—</span>
 														{:else if item.creatorCorrect && item.participantCorrect}
-															<span class="text-green-700">Both Solved</span>
+															<span class="text-green-700">{t('duelPage.bothSolved')}</span>
 														{:else if !item.creatorCorrect && !item.participantCorrect}
-															<span class="text-[var(--color-muted)]">Both Missed</span>
+															<span class="text-[var(--color-muted)]"
+																>{t('duelPage.bothMissed')}</span
+															>
 														{:else if !item.creatorCorrect && item.participantCorrect}
-															<span class="font-black text-green-600">+1 Point You! 🎯</span>
+															<span class="font-black text-green-600">{t('duelPage.pointYou')}</span
+															>
 														{:else}
-															<span class="font-bold text-amber-700">+1 Challenger</span>
+															<span class="font-bold text-amber-700"
+																>{t('duelPage.pointChallenger')}</span
+															>
 														{/if}
 													</td>
 												{/if}
@@ -544,26 +579,29 @@
 				<!-- Standings Table -->
 				<Card title={t('duel.standingsTitle')} tone="default">
 					<div class="overflow-x-auto">
-						<table class="w-full border-collapse text-left" aria-label="Duel Contender Standings">
+						<table
+							class="w-full border-collapse text-start"
+							aria-label={t('duelPage.standingsLabel')}
+						>
 							<thead>
 								<tr class="border-b-3 border-[var(--color-border)]">
 									<th class="px-3 py-2 text-xs font-black text-[var(--color-muted)] uppercase"
-										>Rank</th
+										>{t('duelPage.colRank')}</th
 									>
 									<th class="px-3 py-2 text-xs font-black text-[var(--color-muted)] uppercase"
-										>Contender</th
+										>{t('duelPage.colContender')}</th
 									>
 									<th
-										class="px-3 py-2 text-right text-xs font-black text-[var(--color-muted)] uppercase"
-										>Score</th
+										class="px-3 py-2 text-end text-xs font-black text-[var(--color-muted)] uppercase"
+										>{t('duelPage.colScore')}</th
 									>
 									<th
-										class="px-3 py-2 text-right text-xs font-black text-[var(--color-muted)] uppercase"
-										>Accuracy</th
+										class="px-3 py-2 text-end text-xs font-black text-[var(--color-muted)] uppercase"
+										>{t('duelPage.accuracy')}</th
 									>
 									<th
-										class="px-3 py-2 text-right text-xs font-black text-[var(--color-muted)] uppercase"
-										>Time</th
+										class="px-3 py-2 text-end text-xs font-black text-[var(--color-muted)] uppercase"
+										>{t('duelPage.colTime')}</th
 									>
 								</tr>
 							</thead>
@@ -577,19 +615,19 @@
 											{contender.displayName}
 											{#if contender.isCreator}
 												<span
-													class="ml-2 inline-block rounded border border-[var(--color-border)] bg-[var(--color-accent,#f59e0b)] px-1.5 py-0.5 text-xs font-black"
+													class="ms-2 inline-block rounded border border-[var(--color-border)] bg-[var(--color-accent,#f59e0b)] px-1.5 py-0.5 text-xs font-black"
 												>
-													Challenger
+													{t('duelPage.challengerTag')}
 												</span>
 											{/if}
 										</td>
-										<td class="px-3 py-3 text-right text-sm font-black">
+										<td class="px-3 py-3 text-end text-sm font-black">
 											{contender.score}
 										</td>
-										<td class="px-3 py-3 text-right text-sm font-bold">
+										<td class="px-3 py-3 text-end text-sm font-bold">
 											{formatPercent(contender.accuracy, locale)}
 										</td>
-										<td class="px-3 py-3 text-right text-sm font-bold">
+										<td class="px-3 py-3 text-end text-sm font-bold">
 											{formatSeconds(contender.totalTimeSeconds, locale)}
 										</td>
 									</tr>
@@ -604,15 +642,15 @@
 					class="flex flex-wrap items-center justify-between gap-4 border-t-2 border-[var(--color-border)] pt-4"
 				>
 					<div class="flex flex-wrap items-center gap-3">
-						<Button href="/challenge" variant="primary">Play Standard Challenge</Button>
+						<Button href="/challenge" variant="primary">{t('duelPage.playStandard')}</Button>
 						<Button variant="secondary" onclick={handleCopyLink}>
-							{copied ? 'Invite Link Copied! ✓' : 'Copy Duel Link'}
+							{copied ? t('duelPage.inviteCopied') : t('duelPage.copyDuelLink')}
 						</Button>
 					</div>
 
 					{#if comp.isCreator && !revoked}
 						<Button variant="ghost" onclick={handleRevoke} disabled={revoking}>
-							{revoking ? 'Revoking...' : 'Revoke Duel'}
+							{revoking ? t('duelPage.revoking') : t('duelPage.revokeDuel')}
 						</Button>
 					{/if}
 				</div>
