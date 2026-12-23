@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './e2e-test';
 
 test.describe('P1.3 Daily Challenge E2E', () => {
 	test('/daily page renders countdown timer and daily challenge details without API mocks', async ({

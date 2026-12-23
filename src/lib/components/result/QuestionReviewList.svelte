@@ -3,10 +3,11 @@
 	import SymbolGlyph from '$lib/components/challenge/SymbolGlyph.svelte';
 	import { formatSeconds, labelQuestionType } from '$lib/shared/presentation/format';
 	import GlyphSequence from '$lib/components/challenge/GlyphSequence.svelte';
-	import MemoryPrompt from '$lib/components/challenge/MemoryPrompt.svelte';
+	import QuestionPrompt from '$lib/components/challenge/QuestionPrompt.svelte';
 	import {
 		isVisualSymbolToken,
 		labelSymbolToken,
+		localizeSymbolExplanation,
 		parseSymbolSequence
 	} from '$lib/shared/presentation/symbols';
 	import { getI18nContext } from '$lib/i18n/context';
@@ -139,9 +140,12 @@
 			</div>
 
 			<!-- Prompt -->
-			<h2 class="text-lg leading-snug font-black text-[var(--color-ink)] md:text-xl">
-				<MemoryPrompt prompt={item.prompt} questionType={item.questionType} />
-			</h2>
+			<QuestionPrompt
+				prompt={item.prompt}
+				questionType={item.questionType}
+				headingClass="text-lg leading-snug font-black text-[var(--color-ink)] md:text-xl"
+				compact
+			/>
 
 			<!-- Difficulty & Score Row -->
 			<div
@@ -242,7 +246,9 @@
 					{t('result.explanationHeading')}
 				</p>
 				<p class="mt-1 text-sm leading-relaxed font-bold text-[var(--color-ink)] md:text-base">
-					{item.explanation}
+					{item.questionType === 'symbol_pattern'
+						? localizeSymbolExplanation(item.explanation, locale)
+						: item.explanation}
 				</p>
 			</div>
 		</article>

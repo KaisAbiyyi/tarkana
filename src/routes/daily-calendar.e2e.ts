@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './e2e-test';
 
 const currentMonth = () => new Date().toISOString().slice(0, 7);
 

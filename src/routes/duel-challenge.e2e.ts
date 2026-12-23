@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './e2e-test';
 
 test.describe('P1.6 Challenge-a-Friend Asynchronous Duels E2E', () => {
 	test('complete challenge -> create duel -> blind invitation secrecy -> participant solves -> head-to-head comparison', async ({
