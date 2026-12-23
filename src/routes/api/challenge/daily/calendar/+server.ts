@@ -7,16 +7,12 @@ import {
 } from '$lib/server/calendar/daily-calendar-service';
 import { getUtcDateString } from '$lib/server/challenge/daily-challenge';
 import { createDailyRepository } from '$lib/server/db/repositories/daily-repository';
-import { enforceRateLimit } from '$lib/server/security/rate-limit';
+import { enforceGameRateLimit } from '$lib/server/security/guest-rate-limit';
 import { getGuestToken, hashGuestToken } from '$lib/server/sessions/guest-token';
 
 export const GET: RequestHandler = async (event) => {
 	try {
-		const clientIp =
-			typeof event.getClientAddress === 'function' ? event.getClientAddress() : '127.0.0.1';
-		const user = await event.locals.getUser();
-		const rateLimitKey = user ? `user:${user.id}:daily-calendar` : `ip:${clientIp}:daily-calendar`;
-		await enforceRateLimit(rateLimitKey, { maxRequests: 60, windowMs: 60 * 1000 });
+		await enforceGameRateLimit(event, 'daily-calendar');
 
 		const today = getUtcDateString();
 		const month = parseCalendarMonth(event.url.searchParams.get('month'), today);

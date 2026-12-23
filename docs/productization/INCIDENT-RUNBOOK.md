@@ -96,7 +96,16 @@ Synthetic probes and smoke tests confirm that monitoring works and can diagnose 
   - Aggressive pollers or stale client loops.
 - **Actions**:
   1. Check structured logs for `x-request-id` and client IPs triggering rate limits.
-  2. Adjust rate limit thresholds in `src/lib/server/security/rate-limit.ts` if user volume has scaled legitimately.
+  2. Adjust rate limit thresholds if user volume has scaled legitimately. Game endpoints are in `GAME_RATE_LIMITS` (`src/lib/server/security/guest-rate-limit.ts`); other endpoints set theirs in the route.
+
+**Game endpoint limits (requests per minute).** A signed-in user has one quota by user id. A guest has their own quota (by the hash of their guest token), and all guests behind one IP address also share a ceiling, which covers clients that drop or change the guest cookie.
+
+| Endpoint | Per user or guest | Guest ceiling per IP |
+| --- | --- | --- |
+| `challenge/submit` | 60 | 600 |
+| `challenge/start`, `challenge/finish`, `challenge/daily/start` | 20 | 120 |
+| `challenge/daily/status`, `challenge/daily/calendar` | 60 | 300 |
+| `duel/accept` | 30 | 120 |
 
 ### Scenario D: Failed Database Migration
 - **Symptoms**: Application build fails or database tables are out of sync with Drizzle schema.

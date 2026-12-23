@@ -1,6 +1,10 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { getOptionalProfile } from '$lib/server/auth/guards';
-import { clearGuestTokenCookie, getGuestToken } from '$lib/server/sessions/guest-token';
+import {
+	clearGuestTokenCookie,
+	getGuestToken,
+	hashGuestToken
+} from '$lib/server/sessions/guest-token';
 import { badRequest, notFound, unauthorized } from '$lib/server/errors';
 import {
 	createProfileRepository,
@@ -39,6 +43,8 @@ export type FinishChallengeInput = {
 	sessionId: string;
 	tabSwitchCount?: number;
 	requestAnomalyFlags?: string[];
+	/** Called for a guest who owns the session, to count the request against their own quota. */
+	limitGuest?: (guestTokenHash: string) => Promise<void>;
 };
 
 export type FinishChallengeResult = {
@@ -252,6 +258,7 @@ export function createFinishChallengeService(
 			} else {
 				if (!guestToken) throw unauthorized('Unauthorized or guest token missing');
 				session = await sessionRepository.findGuestSession(input.sessionId, guestToken);
+				if (session) await input.limitGuest?.(hashGuestToken(guestToken));
 			}
 
 			if (!session) throw notFound('Challenge session was not found');

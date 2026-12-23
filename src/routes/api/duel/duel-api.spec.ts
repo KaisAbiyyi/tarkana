@@ -82,6 +82,7 @@ describe('Duel API Endpoints', () => {
 		it('returns 400 for missing or empty publicId', async () => {
 			const mockEvent: any = {
 				getClientAddress: () => '127.0.0.1',
+				cookies: { get: () => undefined },
 				locals: {
 					getUser: async () => null,
 					locale: 'en'
@@ -116,6 +117,7 @@ describe('Duel API Endpoints', () => {
 
 			const mockEvent: any = {
 				getClientAddress: () => '127.0.0.1',
+				cookies: { get: () => undefined },
 				locals: {
 					getUser: async () => ({ id: 'usr-bob' }),
 					locale: 'en'
