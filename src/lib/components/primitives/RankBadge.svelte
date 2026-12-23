@@ -52,6 +52,7 @@
 <div
 	class="inline-flex items-center gap-1.5 border-[3px] border-[var(--color-border)] px-2 py-0.5 text-xs font-black uppercase shadow-[2px_2px_0px_0px_var(--color-border)] {style.bg} {style.text} {className}"
 	aria-label={t('rank.aria', { rank: localizedRank })}
+	title={localizedRank}
 >
 	<svg
 		aria-hidden="true"
