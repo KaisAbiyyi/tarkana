@@ -4,7 +4,13 @@
 	import { getI18nContext } from '$lib/i18n/context';
 	import { analytics } from '$lib/client/analytics';
 	import type { ChallengeType } from '$lib/shared/constants/challenge';
-	import { labelChallengeType } from '$lib/shared/presentation/format';
+	import {
+		formatPercent,
+		formatSeconds,
+		labelChallengeType,
+		labelRank
+	} from '$lib/shared/presentation/format';
+	import { createDuelLink } from '$lib/client/create-duel';
 
 	type QuestionReview = {
 		orderIndex: number;
@@ -50,24 +56,20 @@
 	let canNativeShare = $state(false);
 	let creatingDuel = $state(false);
 
+	let duelFailed = $state(false);
+
 	async function createDuelAndNavigate() {
 		creatingDuel = true;
-		try {
-			const res = await fetch('/api/duel/create', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ sessionId })
-			});
-			const body = await res.json();
-			if (body.ok && body.data) {
-				window.location.href = `/duel/${body.data.publicId}`;
-			}
-		} catch {
-			/* ignore */
-		} finally {
-			creatingDuel = false;
-		}
+		duelFailed = false;
+		const duelId = await createDuelLink(sessionId);
+		if (duelId) window.location.href = `/duel/${duelId}`;
+		else duelFailed = true;
+		creatingDuel = false;
 	}
+
+	$effect(() => {
+		if (!isOpen) duelFailed = false;
+	});
 
 	onMount(() => {
 		canNativeShare = typeof navigator !== 'undefined' && 'share' in navigator;
@@ -85,17 +87,17 @@
 
 	let formattedSummaryText = $derived.by(() => {
 		const modeHeader = isDaily
-			? `Tarkana Daily • ${challengeDate ?? ''}`
-			: `Tarkana ${labelChallengeType(challengeType, locale)} Challenge`;
+			? t('share.textDaily', { date: challengeDate ?? '' })
+			: t('share.textHeader', { type: labelChallengeType(challengeType, locale) });
 		return [
 			modeHeader,
-			`🎯 Reasoning Score: ${totalScore} pts`,
-			`⚡ Accuracy: ${Math.round(accuracy)}%`,
-			`⏱️ Total Time: ${totalTimeSeconds}s`,
-			`🧠 Logic Rank: ${logicRank}`,
+			t('share.textScore', { score: totalScore }),
+			t('share.textAccuracy', { accuracy: formatPercent(Math.round(accuracy), locale) }),
+			t('share.textTime', { time: formatSeconds(totalTimeSeconds, locale) }),
+			t('share.textRank', { rank: labelRank(logicRank, locale) }),
 			emojiGrid,
 			'',
-			`Can you beat my score? ${shareUrl}`
+			t('share.textChallenge', { url: shareUrl })
 		].join('\n');
 	});
 
@@ -135,7 +137,7 @@
 		if (typeof navigator !== 'undefined' && navigator.share) {
 			try {
 				await navigator.share({
-					title: 'Tarkana Challenge Result',
+					title: t('share.resultTitle'),
 					text: formattedSummaryText,
 					url: shareUrl
 				});
@@ -179,19 +181,19 @@
 		aria-labelledby="share-modal-title"
 	>
 		<div
-			class="relative w-full max-w-lg border-[3px] border-[var(--color-border)] bg-[#fffdfa] p-6 shadow-[8px_8px_0px_#1c1917]"
+			class="relative max-h-full w-full max-w-lg overflow-y-auto border-[3px] border-[var(--color-border)] bg-[#fffdfa] p-6 shadow-[8px_8px_0px_#1c1917]"
 		>
 			<!-- Close button -->
 			<button
 				type="button"
-				class="absolute top-4 right-4 flex h-8 w-8 items-center justify-center border-2 border-[var(--color-border)] bg-white text-lg font-black hover:bg-neutral-100"
+				class="absolute end-4 top-4 flex h-8 w-8 items-center justify-center border-2 border-[var(--color-border)] bg-white text-lg font-black hover:bg-neutral-100"
 				onclick={onClose}
-				aria-label="Close share dialog"
+				aria-label={t('share.closeDialog')}
 			>
 				✕
 			</button>
 
-			<header class="mb-4 pr-8">
+			<header class="mb-4 pe-8">
 				<h2 id="share-modal-title" class="text-2xl font-black text-[var(--color-foreground)]">
 					{t('share.shareModalTitle')}
 				</h2>
@@ -200,7 +202,7 @@
 				</p>
 			</header>
 
-			<div class="grid gap-4">
+			<div class="grid grid-cols-1 gap-4">
 				<!-- Share Link Input -->
 				<div>
 					<label
@@ -209,13 +211,14 @@
 					>
 						{t('share.copyLink')}
 					</label>
-					<div class="flex gap-2">
+					<div class="flex flex-wrap gap-2">
 						<input
 							id="share-link-input"
 							type="text"
 							readonly
 							value={shareUrl}
-							class="flex-1 border-2 border-[var(--color-border)] bg-neutral-50 px-3 py-2 text-sm font-bold select-all"
+							dir="ltr"
+							class="min-w-40 flex-1 border-2 border-[var(--color-border)] bg-neutral-50 px-3 py-2 text-sm font-bold select-all"
 						/>
 						<Button onclick={copyLink} variant="secondary">
 							{linkCopied ? t('share.copied') : t('share.copyLink')}
@@ -229,7 +232,7 @@
 						for="share-text-box"
 						class="mb-1 block text-xs font-black text-[var(--color-muted)] uppercase"
 					>
-						Wordle-Style Text Summary
+						{t('share.textSummaryLabel')}
 					</label>
 					<div class="relative">
 						<textarea
@@ -249,7 +252,9 @@
 
 				<!-- Social Sharing Intents Row -->
 				<div>
-					<p class="mb-2 text-xs font-black text-[var(--color-muted)] uppercase">Direct Share</p>
+					<p class="mb-2 text-xs font-black text-[var(--color-muted)] uppercase">
+						{t('share.directShare')}
+					</p>
 					<div class="flex flex-wrap gap-2">
 						<a
 							href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(formattedSummaryText)}`}
@@ -292,7 +297,7 @@
 								onclick={handleNativeShare}
 								class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-[var(--color-accent)] px-3 py-2 text-xs font-black text-black hover:opacity-90"
 							>
-								📱 More Options
+								{t('share.moreOptions')}
 							</button>
 						{/if}
 					</div>
@@ -305,16 +310,21 @@
 						<div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
 							<div>
 								<p class="text-xs font-black text-[var(--color-foreground)] uppercase">
-									⚔️ Head-to-Head Duel
+									{t('duel.promoTitle')}
 								</p>
 								<p class="text-xs font-medium text-[var(--color-foreground)]">
-									Challenge a friend to solve these exact same puzzles in a blind duel.
+									{t('duel.promoBody')}
 								</p>
 							</div>
 							<Button variant="primary" onclick={createDuelAndNavigate} disabled={creatingDuel}>
-								{creatingDuel ? 'Creating...' : t('duel.createInvite')}
+								{creatingDuel ? t('duel.creatingShort') : t('duel.createInvite')}
 							</Button>
 						</div>
+						{#if duelFailed}
+							<p role="alert" class="mt-2 text-sm font-bold text-red-700">
+								{t('duel.createFailed')}
+							</p>
+						{/if}
 					</div>
 				{/if}
 			</div>

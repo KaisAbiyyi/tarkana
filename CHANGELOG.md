@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The share dialog, including the copied result text, and the duel buttons on the
+  result page are translated in all 12 languages. When a duel link cannot be
+  created, both places now say so and let the player retry. Refs #104. (#104)
 - The duel page (invitation, rules, sharing, revoking, head-to-head comparison,
   standings, page title and description) is now translated in all 12 languages,
   and fits a 320 px screen, including right-to-left Arabic. Refs #104. (#104)
