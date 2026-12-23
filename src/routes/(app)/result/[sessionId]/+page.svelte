@@ -12,6 +12,7 @@
 	import { afterNavigate, goto, invalidate } from '$app/navigation';
 	import DailyStreakCelebration from '$lib/components/streak/DailyStreakCelebration.svelte';
 	import { analytics } from '$lib/client/analytics';
+	import { createDuelLink } from '$lib/client/create-duel';
 	import type { QuestionType } from '$lib/shared/constants/challenge';
 
 	type Props = {
@@ -25,6 +26,7 @@
 	let isShareModalOpen = $state(false);
 	let isCreatingShare = $state(false);
 	let isCreatingDuel = $state(false);
+	let duelFailed = $state(false);
 	let sharePublicId = $state<string | null>(null);
 	let shareUrl = $state<string | null>(null);
 	let shareAnalyticsId = $state<string | null>(null);
@@ -74,21 +76,11 @@
 	async function handleChallengeFriend() {
 		if (result.isSuspicious) return;
 		isCreatingDuel = true;
-		try {
-			const res = await fetch('/api/duel/create', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ sessionId: result.sessionId })
-			});
-			const body = await res.json();
-			if (body.ok && body.data) {
-				await goto(`/duel/${body.data.publicId}`);
-			}
-		} catch {
-			/* ignore */
-		} finally {
-			isCreatingDuel = false;
-		}
+		duelFailed = false;
+		const duelId = await createDuelLink(result.sessionId);
+		if (duelId) await goto(`/duel/${duelId}`);
+		else duelFailed = true;
+		isCreatingDuel = false;
 	}
 
 	function handleReviewFilterChange(filter: ReviewFilter) {
@@ -125,9 +117,16 @@
 		</div>
 		<div class="flex flex-wrap gap-3">
 			{#if !result.isSuspicious && (result.challengeType === 'standard' || result.challengeType === 'quick')}
-				<Button onclick={handleChallengeFriend} variant="primary" disabled={isCreatingDuel}>
-					{isCreatingDuel ? 'Creating Duel...' : t('duel.challengeAFriend')}
-				</Button>
+				<div class="grid content-start gap-2">
+					<Button onclick={handleChallengeFriend} variant="primary" disabled={isCreatingDuel}>
+						{isCreatingDuel ? t('duel.creating') : t('duel.challengeAFriend')}
+					</Button>
+					{#if duelFailed}
+						<p role="alert" class="max-w-xs text-sm font-bold text-red-700">
+							{t('duel.createFailed')}
+						</p>
+					{/if}
+				</div>
 			{/if}
 			{#if !result.isSuspicious}
 				<Button onclick={handleShare} variant="secondary" disabled={isCreatingShare}>

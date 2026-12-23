@@ -1,12 +1,13 @@
 import type { Page } from '@playwright/test';
+import { translate } from '../lib/i18n';
 import { expect, test } from './e2e-test';
 
 const BASE = 'http://127.0.0.1:4173';
 
 /** One participant language per case, with the arena labels the test clicks. */
 const CASES = [
-	{ creator: 'id', player: 'es', resume: 'Continuar', submit: 'Enviar respuesta' },
-	{ creator: 'es', player: 'id', resume: 'Lanjutkan', submit: 'Kirim Jawaban' }
+	{ creator: 'id', player: 'es' as const, resume: 'Continuar', submit: 'Enviar respuesta' },
+	{ creator: 'es', player: 'id' as const, resume: 'Lanjutkan', submit: 'Kirim Jawaban' }
 ];
 
 async function resumeRound(page: Page, label: string) {
@@ -92,7 +93,9 @@ for (const { creator, player, resume, submit } of CASES) {
 				await page.getByRole('button', { name: submit }).click();
 			}
 
-			await expect(page.getByText(/Head-to-Head/i).first()).toBeVisible({ timeout: 15_000 });
+			await expect(
+				page.getByRole('heading', { name: translate(player, 'duel.comparisonTitle') })
+			).toBeVisible({ timeout: 15_000 });
 			await page.goto(`/result/${attempt.sessionId}`);
 			const cards = page.locator('[data-testid^="review-question-"]');
 			await expect(cards).toHaveCount(prompts.length);
