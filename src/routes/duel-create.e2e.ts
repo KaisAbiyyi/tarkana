@@ -71,8 +71,7 @@ for (const locale of ['de', 'ar'] as const) {
 	}, testInfo) => {
 		await page.setViewportSize({ width: 320, height: 720 });
 		await openResult(page, locale);
-		// The button on the result page itself is not translated yet.
-		await page.getByRole('button', { name: 'Share Result' }).click();
+		await page.getByRole('button', { name: translate(locale, 'result.shareResult') }).click();
 
 		const dialog = page.getByRole('dialog');
 		await expect(
