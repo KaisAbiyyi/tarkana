@@ -23,7 +23,8 @@ The Daily Challenge is a globally synchronized, competitive logic event designed
 ### 2.2 Canonical English Snapshot Invariance
 - **Single Source of Truth**: When the first player requests the daily challenge for date `YYYY-MM-DD`, the server computes the 10 questions and commits an immutable snapshot into `daily_challenges.puzzle_snapshot`.
 - **Snapshot Immutability**: The canonical snapshot is persisted with English prompts, choices, and explanations.
-- **Client Translation Safety**: Any client-side localization (e.g. Indonesian or Spanish) must never alter:
+- **Presentation-Time Localization**: Prompts, options and explanations are translated by the server when a daily question is delivered (`daily-localization.ts`), by reading the stored English sentence back against its message template. Clients submit the stored option values; `choiceLabels` carries translated option text for display only. The daily seed is not used, and text that matches no template is shown as stored.
+- **Translation Safety**: Any localization (e.g. Indonesian or Spanish) must never alter:
   - The logical premise or mathematical equation
   - The number or order of choices
   - The correct answer index or value

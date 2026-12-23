@@ -39,6 +39,7 @@
 		questionType: QuestionType;
 		prompt: string;
 		choices: string[];
+		choiceLabels?: string[];
 		difficultyScore: number;
 		timeLimitSeconds: number;
 		metadata: Record<string, unknown>;
@@ -631,6 +632,7 @@
 
 				<ChoiceList
 					choices={currentQuestion.choices}
+					choiceLabels={currentQuestion.choiceLabels}
 					{selectedAnswer}
 					questionType={currentQuestion.questionType}
 					disabled={loading || transitioning || revealVisible}

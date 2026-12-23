@@ -29,6 +29,8 @@ export type ActiveQuestionDto = Omit<
 	'correctAnswer' | 'explanation' | 'metadata' | 'generatedSeed'
 > & {
 	metadata: ActiveQuestionMetadata;
+	/** Display text for `choices`, same order, when the stored values are in another language. */
+	choiceLabels?: string[];
 	sessionQuestionId: string;
 	categoryId: string;
 	orderIndex: number;
@@ -38,6 +40,7 @@ export type ResultQuestionReviewDto = Omit<GeneratedQuestion, 'metadata' | 'gene
 	sessionQuestionId: string;
 	categoryId: string;
 	orderIndex: number;
+	choiceLabels?: string[];
 	selectedAnswer: string | null;
 	isCorrect: boolean;
 	timeSpentSeconds: number;
