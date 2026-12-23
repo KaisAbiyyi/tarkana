@@ -327,6 +327,78 @@ describe('DuelService', () => {
 		});
 	});
 
+	describe('memory questions', () => {
+		const memoryMetadata = {
+			memorize: ['circle', 'square', 'triangle'],
+			revealSeconds: 3,
+			ruleType: 'symbol_recall',
+			difficulty: 'medium',
+			targetIndex: 1,
+			targetSymbol: 'target-sentinel',
+			missingIndex: 2,
+			answer: 'metadata-answer-sentinel',
+			correctAnswer: 'metadata-answer-sentinel',
+			generatedSeed: 'metadata-seed-sentinel'
+		};
+
+		async function createMemoryDuel() {
+			const context = setup();
+			const questions = await context.sessionRepo.listSessionQuestions(context.session.id);
+			Object.assign(questions[0]!, {
+				questionType: 'memory_pattern',
+				metadata: memoryMetadata,
+				generatedSeed: 'seed-sentinel',
+				explanation: 'explanation-sentinel'
+			});
+			const { publicId } = await context.service.createDuel(context.event, {
+				sessionId: context.session.id
+			});
+			const duel = (await context.duelRepo.findDuelByPublicId(publicId))!;
+			return { ...context, publicId, duel };
+		}
+
+		const revealFields = { memorize: ['circle', 'square', 'triangle'], revealSeconds: 3 };
+
+		it('keeps only the allowlisted reveal fields in the duel snapshot', async () => {
+			const { duel } = await createMemoryDuel();
+
+			expect(duel.puzzleSnapshot[0]!.metadata).toEqual(revealFields);
+			expect(duel.puzzleSnapshot[0]!.generatedSeed).toBe('');
+			expect(duel.puzzleSnapshot[1]!.metadata).toEqual({});
+		});
+
+		it('sends the reveal to a participant on start and resume, without answers or seeds', async () => {
+			const { service, publicId } = await createMemoryDuel();
+			const event = createFakeEvent(null, {});
+
+			const started = await service.acceptDuel(event, publicId);
+			const resumed = await service.acceptDuel(event, publicId);
+
+			expect(started.status).toBe('started');
+			expect(resumed.status).toBe('resumed');
+			for (const result of [started, resumed]) {
+				expect(result.currentQuestion!.metadata).toEqual(revealFields);
+				expect(result.questions![0]!.metadata).toEqual(revealFields);
+				for (const question of result.questions!) {
+					expect(question).not.toHaveProperty('correctAnswer');
+					expect(question).not.toHaveProperty('explanation');
+					expect(question).not.toHaveProperty('generatedSeed');
+				}
+				expect(JSON.stringify(result)).not.toContain('sentinel');
+			}
+		});
+
+		it('still loads a duel stored without reveal fields', async () => {
+			const { service, publicId, duel } = await createMemoryDuel();
+			duel.puzzleSnapshot[0]!.metadata = {};
+
+			const started = await service.acceptDuel(createFakeEvent(null, {}), publicId);
+
+			expect(started.status).toBe('started');
+			expect(started.currentQuestion!.metadata).toEqual({});
+		});
+	});
+
 	describe('revocation', () => {
 		it('allows creator to revoke duel, blocking future access', async () => {
 			const { service, event, session } = setup();

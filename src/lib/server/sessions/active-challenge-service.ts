@@ -10,6 +10,7 @@ import {
 	type ProfileRepository
 } from '$lib/server/db/repositories/profile-repository';
 import { toActiveQuestionDto } from '$lib/server/sessions/dto';
+import { presentSessionQuestion } from '$lib/server/challenge/daily-localization';
 
 export type ActiveChallengeResult = {
 	hasActive: boolean;
@@ -78,7 +79,11 @@ export function createActiveChallengeService(
 				isComplete: false,
 				sessionId: session.id,
 				totalQuestions: questions.length,
-				currentQuestion: toActiveQuestionDto(currentQuestion),
+				currentQuestion: presentSessionQuestion(
+					toActiveQuestionDto(currentQuestion),
+					session.challengeType,
+					event.locals.locale
+				),
 				challengeType: session.challengeType,
 				isGuest
 			};

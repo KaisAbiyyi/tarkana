@@ -20,6 +20,7 @@ import {
 } from '$lib/server/db/repositories/session-repository';
 import { calculateQuestionScore } from '$lib/server/scoring/scoring';
 import { NO_ANSWER, toActiveQuestionDto } from '$lib/server/sessions/dto';
+import { presentSessionQuestion } from '$lib/server/challenge/daily-localization';
 import { getAnalyticsService } from '$lib/server/analytics/analytics-service';
 import { getOrSetDistinctId } from '$lib/server/analytics/distinct-id';
 
@@ -162,7 +163,13 @@ export function createSubmitAnswerService(
 				isCorrect,
 				scoreEarned,
 				isComplete: !nextQuestion,
-				nextQuestion: nextQuestion ? toActiveQuestionDto(nextQuestion) : null
+				nextQuestion: nextQuestion
+					? presentSessionQuestion(
+							toActiveQuestionDto(nextQuestion),
+							session.challengeType,
+							event.locals.locale
+						)
+					: null
 			};
 		}
 	};

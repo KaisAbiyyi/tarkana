@@ -31,6 +31,7 @@ import { resolveCompletedRank, isRankPromotion, getRankProgress } from '$lib/ser
 import { calculateSessionScore } from '$lib/server/scoring/scoring';
 import { detectSuspiciousSession } from '$lib/server/scoring/suspicious-session';
 import { toResultQuestionReviewDto } from '$lib/server/sessions/dto';
+import { presentSessionQuestion } from '$lib/server/challenge/daily-localization';
 import { getAnalyticsService } from '$lib/server/analytics/analytics-service';
 import { getOrSetDistinctId } from '$lib/server/analytics/distinct-id';
 import { createDailyStreakService } from '$lib/server/streak/daily-streak-service';
@@ -290,7 +291,13 @@ export function createFinishChallengeService(
 						duelPublicId = duel?.publicId;
 					}
 				}
-				const result = toFinishResult({ session, questions, answers, suspiciousReasons: [] });
+				const result = toFinishResult({
+					session,
+					questions,
+					answers,
+					suspiciousReasons: [],
+					locale: event.locals.locale
+				});
 				return {
 					...result,
 					challengeDate,
@@ -384,7 +391,8 @@ export function createFinishChallengeService(
 						session: completedSession,
 						questions,
 						answers,
-						suspiciousReasons: suspicious.reasons
+						suspiciousReasons: suspicious.reasons,
+						locale: event.locals.locale
 					}),
 					challengeDate,
 					duelPublicId,
@@ -490,7 +498,8 @@ export function createFinishChallengeService(
 						session: completedSession,
 						questions,
 						answers,
-						suspiciousReasons: suspicious.reasons
+						suspiciousReasons: suspicious.reasons,
+						locale: event.locals.locale
 					}),
 					challengeDate,
 					duelPublicId,
@@ -576,6 +585,7 @@ function toFinishResult(input: {
 	questions: SessionQuestion[];
 	answers: SessionAnswer[];
 	suspiciousReasons: string[];
+	locale: unknown;
 }): FinishChallengeResult {
 	const answerByQuestionId = new Map(
 		input.answers.map((answer) => [answer.sessionQuestionId, answer])
@@ -615,10 +625,14 @@ function toFinishResult(input: {
 				? input.suspiciousReasons
 				: (input.session.suspiciousReason?.split(', ').filter(Boolean) ?? []),
 		review: input.questions.map((question) =>
-			toResultQuestionReviewDto({
-				question,
-				answer: answerByQuestionId.get(question.id) ?? null
-			})
+			presentSessionQuestion(
+				toResultQuestionReviewDto({
+					question,
+					answer: answerByQuestionId.get(question.id) ?? null
+				}),
+				input.session.challengeType,
+				input.locale
+			)
 		)
 	};
 }
