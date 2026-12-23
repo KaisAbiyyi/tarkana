@@ -8,6 +8,7 @@ import {
 } from '$lib/server/sessions/guest-token';
 import { conflict } from '$lib/server/errors';
 import { toActiveQuestionDto } from '$lib/server/sessions/dto';
+import { presentSessionQuestion } from '$lib/server/challenge/daily-localization';
 import type { ActiveQuestionDto } from '$lib/server/challenge/types';
 import {
 	createDailyRepository,
@@ -215,7 +216,11 @@ export function createDailyChallengeService(
 				return {
 					sessionId: atomicResult.session.id,
 					totalQuestions: atomicResult.session.totalQuestions,
-					currentQuestion: toActiveQuestionDto(atomicResult.currentQuestion),
+					currentQuestion: presentSessionQuestion(
+						toActiveQuestionDto(atomicResult.currentQuestion),
+						'daily',
+						event.locals.locale
+					),
 					isGuest: !profile,
 					isResumed: false
 				};
@@ -224,7 +229,11 @@ export function createDailyChallengeService(
 			return {
 				sessionId: atomicResult.session.id,
 				totalQuestions: atomicResult.session.totalQuestions,
-				currentQuestion: toActiveQuestionDto(atomicResult.currentQuestion),
+				currentQuestion: presentSessionQuestion(
+					toActiveQuestionDto(atomicResult.currentQuestion),
+					'daily',
+					event.locals.locale
+				),
 				isGuest: !profile,
 				isResumed: true
 			};

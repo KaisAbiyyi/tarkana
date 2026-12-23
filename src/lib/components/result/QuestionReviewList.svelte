@@ -209,7 +209,7 @@
 								<GlyphSequence tokens={sequence} />
 							{:else}
 								<span class="text-sm leading-snug md:text-base">
-									{translateChoice(choice, item.questionType)}
+									{item.choiceLabels?.[choiceIdx] ?? translateChoice(choice, item.questionType)}
 								</span>
 							{/if}
 						</div>

@@ -13,6 +13,8 @@
 
 	type Props = {
 		choices: string[];
+		/** Display text for `choices`, same order. The value selected is always the choice. */
+		choiceLabels?: string[];
 		selectedAnswer: string;
 		questionType?: QuestionType;
 		disabled?: boolean;
@@ -24,6 +26,7 @@
 
 	let {
 		choices,
+		choiceLabels,
 		selectedAnswer,
 		questionType,
 		disabled = false,
@@ -93,6 +96,7 @@
 			isVisualSymbolToken(choice)}
 		{@const sequence = questionType === 'memory_pattern' ? parseSymbolSequence(choice) : null}
 		{@const letter = String.fromCharCode(65 + index)}
+		{@const label = choiceLabels?.[index] ?? translateChoice(choice)}
 		<button
 			type="button"
 			class="answer-card answer-card--{state}"
@@ -101,7 +105,7 @@
 			aria-checked={isSelected}
 			aria-label={visualSymbol
 				? `${letter}. ${labelSymbolToken(choice, locale)}`
-				: `${letter}. ${translateChoice(choice)}`}
+				: `${letter}. ${label}`}
 			id={`answer-${index}`}
 			onclick={() => onSelect(choice)}
 		>
@@ -125,7 +129,7 @@
 				{:else if sequence}
 					<GlyphSequence tokens={sequence} />
 				{:else}
-					<span class="answer-card__text">{translateChoice(choice)}</span>
+					<span class="answer-card__text">{label}</span>
 				{/if}
 			</span>
 

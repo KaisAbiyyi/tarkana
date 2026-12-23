@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Daily Challenge prompts, options and explanations are now shown in the player's language during play, on resume and in the result review. The stored snapshot, option order, submitted values and scoring are unchanged; active and review questions gain an additive `choiceLabels` field where option text differs. Text that does not match a current question template is shown as stored (English). (#98)
 - Duel memory questions now show the timed reveal and then hide it, like a normal round. Duel snapshots keep only the two presentation fields (`memorize`, `revealSeconds`); duels created earlier still load, without a reveal. (#97)
 
 - The header stays on one row at tablet and desktop widths in every language: navigation moves behind the menu button where it does not fit (below 1280px signed out and signed in, 1440px for admins, 1100px on public pages), and `/daily` no longer scrolls sideways at 320px in Russian.
