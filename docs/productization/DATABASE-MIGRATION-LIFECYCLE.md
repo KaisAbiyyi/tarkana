@@ -112,6 +112,11 @@ node scripts/migrate-production.mjs
 
 ---
 
+### Access rules
+Every migration that creates a `public` table must enable row level security on it. See [database access rules](../01-foundation-supabase-backend/access-rules.md) for the expected state, the read-only comparison query and rollback.
+
+---
+
 ## 5. Rollback & Recovery Procedures
 
 If a migration encounters an error during execution:
