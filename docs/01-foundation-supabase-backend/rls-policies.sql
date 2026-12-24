@@ -1,4 +1,5 @@
 -- Tarkana Workstream 01 RLS policy draft.
+-- Kept for history. The current rules are in drizzle/0015_access_rules.sql (see access-rules.md).
 -- Apply after Drizzle creates the base tables and after Supabase Auth is enabled.
 -- This file intentionally keeps challenge mutations server-controlled; direct browser
 -- writes to sensitive challenge tables should remain disabled unless a later plan adds

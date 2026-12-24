@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Database access rules are tracked in migrations (`drizzle/0015_access_rules.sql`), with a read-only comparison query and rollback notes. Not applied to production automatically.
 - P1: Daily streak web UI: header flame indicator, dashboard Daily Challenge card with UTC reset countdown, and streak feedback on the daily result (additive `dailyStreak` field on the finish result).
 - P1: Daily Challenge history calendar on the daily page (accuracy tiers, freeze-covered days, month navigation), served by the additive `GET /api/challenge/daily/calendar?month=YYYY-MM`.
 - P1: Daily streak backend (ADR-0005). `GET /api/challenge/daily/status` now returns a server-derived `streak` (current/longest, auto-applied freezes earned every 7 days up to 2, UTC day boundary). Server-only `daily_streak_updated` analytics event on daily completion.
