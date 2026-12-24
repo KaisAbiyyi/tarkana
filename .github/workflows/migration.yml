@@ -10,14 +10,29 @@ on:
         type: choice
         options:
           - production
-          - staging
+
+permissions:
+  contents: read
 
 jobs:
   migrate:
     name: Execute Migrations
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment }}
+    concurrency:
+      group: database-migrations-${{ github.event.inputs.environment }}
+      cancel-in-progress: false
     steps:
+      - name: Check that a connection secret is set
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DIRECT_URL" ] && [ -z "$DATABASE_URL" ]; then
+            echo "::error::Neither DIRECT_URL nor DATABASE_URL is set for this environment. No migration was run."
+            exit 1
+          fi
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
