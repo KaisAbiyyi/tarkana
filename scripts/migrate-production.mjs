@@ -116,7 +116,7 @@ async function run() {
 	// Fix missing project ref in username for Supabase pooler URLs.
 	try {
 		const parsed = new URL(databaseUrl);
-		if (parsed.username === 'postgres' && parsed.hostname.includes('pooler.supabase.com')) {
+		if (parsed.username === 'postgres' && parsed.hostname.endsWith('.pooler.supabase.com')) {
 			const projectRef = getSupabaseProjectRef();
 			if (projectRef) {
 				parsed.username = `postgres.${projectRef}`;
@@ -148,7 +148,7 @@ async function run() {
 		process.exit(1);
 	}
 
-	if (parsedUrl.hostname.includes('pooler.supabase.com') && parsedUrl.username === 'postgres') {
+	if (parsedUrl.hostname.endsWith('.pooler.supabase.com') && parsedUrl.username === 'postgres') {
 		console.error(
 			'Supabase pooler URLs require username "postgres.<project-ref>". Set PUBLIC_SUPABASE_URL or DIRECT_URL so migrations can authenticate.'
 		);
