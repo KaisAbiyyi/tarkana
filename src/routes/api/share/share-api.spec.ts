@@ -46,6 +46,7 @@ describe('Share API Endpoints', () => {
 
 			vi.spyOn(shareServiceModule, 'createShareService').mockReturnValue({
 				createShare: mockCreateShare,
+				getDailyShare: vi.fn(),
 				getPublicShare: vi.fn(),
 				revokeShare: vi.fn()
 			});
@@ -102,6 +103,7 @@ describe('Share API Endpoints', () => {
 			const mockRevokeShare = vi.fn().mockResolvedValue(undefined);
 			vi.spyOn(shareServiceModule, 'createShareService').mockReturnValue({
 				createShare: vi.fn(),
+				getDailyShare: vi.fn(),
 				getPublicShare: vi.fn(),
 				revokeShare: mockRevokeShare
 			});
@@ -156,6 +158,7 @@ describe('Share API Endpoints', () => {
 
 			vi.spyOn(shareServiceModule, 'createShareService').mockReturnValue({
 				createShare: vi.fn(),
+				getDailyShare: vi.fn(),
 				getPublicShare: vi.fn().mockResolvedValue(fakeShareData),
 				revokeShare: vi.fn()
 			});
@@ -201,6 +204,7 @@ describe('Share API Endpoints', () => {
 
 			vi.spyOn(shareServiceModule, 'createShareService').mockReturnValue({
 				createShare: vi.fn(),
+				getDailyShare: vi.fn(),
 				getPublicShare: vi.fn().mockResolvedValue(fakeShareData),
 				revokeShare: vi.fn()
 			});

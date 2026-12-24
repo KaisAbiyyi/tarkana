@@ -23,6 +23,10 @@ import {
 } from '$lib/server/db/repositories/daily-repository';
 import { getAnalyticsService } from '$lib/server/analytics/analytics-service';
 import { getOrSetDistinctId } from '$lib/server/analytics/distinct-id';
+import { createDailyStreakService } from '$lib/server/streak/daily-streak-service';
+import { createTranslator } from '$lib/i18n';
+import type { DailyShareDto } from '$lib/shared/types/share';
+import { buildDailyShareText, dailyNumber, dailyPercentile, dailyShareTiles } from './daily-share';
 
 export function toAnalyticsShareId(publicId: string): string {
 	return createHash('sha256').update(publicId).digest('hex').slice(0, 16);
@@ -57,6 +61,11 @@ export interface CreateShareResult {
 
 export interface ShareService {
 	createShare(event: RequestEvent, input: { sessionId: string }): Promise<CreateShareResult>;
+	/**
+	 * Share text of an official daily, for its owner. Null when the attempt is not the
+	 * official one, which is shared like any other round.
+	 */
+	getDailyShare(event: RequestEvent, input: { sessionId: string }): Promise<DailyShareDto | null>;
 	getPublicShare(publicId: string): Promise<PublicShareResultDto>;
 	revokeShare(event: RequestEvent, publicId: string): Promise<void>;
 }
@@ -76,37 +85,47 @@ export function createShareService(
 	shareRepository: ShareRepository = createShareRepository(),
 	sessionRepository: SessionRepository = createSessionRepository(),
 	profileRepository: ProfileRepository = createProfileRepository(),
-	dailyRepository: DailyRepository = createDailyRepository()
+	dailyRepository: DailyRepository = createDailyRepository(),
+	now: () => Date = () => new Date()
 ): ShareService {
-	return {
+	/** The caller's own session, only if it may be shared. */
+	async function findShareableSession(event: RequestEvent, rawSessionId: string) {
+		const sessionId = requireUuid(rawSessionId, 'sessionId');
+		const profile = await getOptionalProfile(event, profileRepository);
+
+		let session;
+		let guestTokenHash: string | null = null;
+
+		if (profile) {
+			session = await sessionRepository.findOwnedSession(sessionId, profile.id);
+		} else {
+			const guestToken = getGuestToken(event);
+			if (!guestToken) {
+				throw unauthorized('Unauthorized or guest token missing');
+			}
+			session = await sessionRepository.findGuestSession(sessionId, guestToken);
+			guestTokenHash = hashGuestToken(guestToken);
+		}
+
+		if (!session) {
+			throw notFound('Challenge session was not found');
+		}
+
+		if (session.status !== 'completed') {
+			throw badRequest('Only completed challenges can be shared');
+		}
+
+		if (session.isSuspicious) {
+			throw forbidden('Suspicious sessions cannot be shared');
+		}
+
+		return { session, profile, guestTokenHash };
+	}
+
+	const service: ShareService = {
 		async createShare(event, input) {
-			const sessionId = requireUuid(input.sessionId, 'sessionId');
-			const profile = await getOptionalProfile(event, profileRepository);
-
-			let session;
+			const { session, profile } = await findShareableSession(event, input.sessionId);
 			const isGuest = !profile;
-
-			if (profile) {
-				session = await sessionRepository.findOwnedSession(sessionId, profile.id);
-			} else {
-				const guestToken = getGuestToken(event);
-				if (!guestToken) {
-					throw unauthorized('Unauthorized or guest token missing');
-				}
-				session = await sessionRepository.findGuestSession(sessionId, guestToken);
-			}
-
-			if (!session) {
-				throw notFound('Challenge session was not found');
-			}
-
-			if (session.status !== 'completed') {
-				throw badRequest('Only completed challenges can be shared');
-			}
-
-			if (session.isSuspicious) {
-				throw forbidden('Suspicious sessions cannot be shared');
-			}
 
 			const origin = getAppOrigin(event);
 
@@ -161,6 +180,60 @@ export function createShareService(
 				publicId: canonicalPublicId,
 				shareUrl: `${origin}/share/${canonicalPublicId}`,
 				analyticsShareId
+			};
+		},
+
+		async getDailyShare(event, input) {
+			const { session, profile, guestTokenHash } = await findShareableSession(
+				event,
+				input.sessionId
+			);
+			if (session.challengeType !== 'daily') {
+				throw badRequest('Only a daily challenge has a daily share');
+			}
+
+			const attempt = await dailyRepository.findAttemptBySessionId(session.id);
+			if (!attempt || attempt.status !== 'completed' || !attempt.isOfficial) return null;
+			const daily = await dailyRepository.findDailyChallengeById(attempt.dailyChallengeId);
+			if (!daily) return null;
+
+			const today = now().toISOString().slice(0, 10);
+			// The percentile says "today", and only registered players are ranked.
+			const rankedUserId = daily.challengeDate === today ? profile?.id : undefined;
+
+			const [{ shareUrl }, questions, answers, streak, position, board] = await Promise.all([
+				service.createShare(event, input),
+				sessionRepository.listSessionQuestions(session.id),
+				sessionRepository.listSessionAnswers(session.id, session.userId ?? undefined),
+				createDailyStreakService(dailyRepository).getStreak(
+					profile ? { userId: profile.id } : { guestTokenHash: guestTokenHash! },
+					today
+				),
+				rankedUserId
+					? dailyRepository.getUserDailyPosition({
+							dailyChallengeId: daily.id,
+							userId: rankedUserId
+						})
+					: null,
+				rankedUserId
+					? dailyRepository.getDailyLeaderboard({
+							dailyChallengeId: daily.id,
+							limit: 1,
+							offset: 0
+						})
+					: null
+			]);
+
+			const share = {
+				number: dailyNumber(daily.challengeDate),
+				tiles: dailyShareTiles(questions, answers),
+				streak: streak.currentStreak,
+				percentile: dailyPercentile(position?.position ?? null, board?.totalParticipants ?? 0)
+			};
+
+			return {
+				text: buildDailyShareText(createTranslator(event.locals.locale), { ...share, shareUrl }),
+				...share
 			};
 		},
 
@@ -257,4 +330,6 @@ export function createShareService(
 			await shareRepository.revokeShare(publicId);
 		}
 	};
+
+	return service;
 }

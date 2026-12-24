@@ -11,6 +11,9 @@
 		labelRank
 	} from '$lib/shared/presentation/format';
 	import { createDuelLink } from '$lib/client/create-duel';
+	import { fetchDailyShare } from '$lib/client/create-share';
+	import DailySharePreview from './DailySharePreview.svelte';
+	import type { DailyShareDto } from '$lib/shared/types/share';
 
 	type QuestionReview = {
 		orderIndex: number;
@@ -77,6 +80,66 @@
 
 	let isDaily = $derived(challengeType === 'daily');
 
+	// An official daily shares its server-built grid. `plain` is every other round, including a
+	// daily attempt that is not the official one.
+	let daily = $state<DailyShareDto | null>(null);
+	let dailyStatus = $state<'plain' | 'loading' | 'ready' | 'failed'>('loading');
+	let copyFailed = $state(false);
+	let dailySection = $state<HTMLElement>();
+
+	async function loadDaily() {
+		dailyStatus = 'loading';
+		const loaded = await fetchDailyShare(sessionId);
+		daily = loaded?.daily ?? null;
+		dailyStatus = !loaded ? 'failed' : loaded.daily ? 'ready' : 'plain';
+	}
+
+	function retryDaily() {
+		// The retry button goes away, so keep keyboard focus on what replaces it.
+		dailySection?.focus();
+		void loadDaily();
+	}
+
+	// Reloaded on every opening, because the percentile is the current one.
+	$effect(() => {
+		if (!isOpen) return;
+		copyFailed = false;
+		if (isDaily) void loadDaily();
+		else dailyStatus = 'plain';
+	});
+
+	/** Focuses the dialog when it opens and gives focus back when it closes. */
+	function manageFocus(node: HTMLElement) {
+		const opener = document.activeElement as HTMLElement | null;
+		node.querySelector<HTMLElement>('button')?.focus();
+
+		function keepInside(event: KeyboardEvent) {
+			if (event.key !== 'Tab') return;
+			const items = [
+				...node.querySelectorAll<HTMLElement>(
+					'a[href], button:not(:disabled), input, textarea, [tabindex="0"]'
+				)
+			];
+			const first = items[0];
+			const last = items.at(-1);
+			if (event.shiftKey && document.activeElement === first) {
+				event.preventDefault();
+				last?.focus();
+			} else if (!event.shiftKey && document.activeElement === last) {
+				event.preventDefault();
+				first?.focus();
+			}
+		}
+
+		node.addEventListener('keydown', keepInside);
+		return {
+			destroy() {
+				node.removeEventListener('keydown', keepInside);
+				opener?.focus();
+			}
+		};
+	}
+
 	// Construct Wordle-style emoji grid
 	let emojiGrid = $derived.by(() => {
 		const sorted = [...questions].sort((a, b) => a.orderIndex - b.orderIndex);
@@ -86,6 +149,7 @@
 	});
 
 	let formattedSummaryText = $derived.by(() => {
+		if (daily) return daily.text;
 		const modeHeader = isDaily
 			? t('share.textDaily', { date: challengeDate ?? '' })
 			: t('share.textHeader', { type: labelChallengeType(challengeType, locale) });
@@ -120,6 +184,7 @@
 	async function copyTextSummary() {
 		try {
 			await navigator.clipboard.writeText(formattedSummaryText);
+			copyFailed = false;
 			textCopied = true;
 			setTimeout(() => (textCopied = false), 2500);
 			analytics.track('result_shared', {
@@ -129,7 +194,8 @@
 				share_id: analyticsShareId ?? publicId
 			});
 		} catch {
-			/* ignore */
+			// The daily grid has no text box to select from until copying fails.
+			copyFailed = true;
 		}
 	}
 
@@ -139,7 +205,8 @@
 				await navigator.share({
 					title: t('share.resultTitle'),
 					text: formattedSummaryText,
-					url: shareUrl
+					// The daily text already ends with the link.
+					...(daily ? {} : { url: shareUrl })
 				});
 				analytics.track('result_shared', {
 					session_id: sessionId,
@@ -175,6 +242,7 @@
 
 {#if isOpen}
 	<div
+		use:manageFocus
 		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
 		role="dialog"
 		aria-modal="true"
@@ -226,29 +294,67 @@
 					</div>
 				</div>
 
-				<!-- Formatted Text Summary Box -->
-				<div>
-					<label
-						for="share-text-box"
-						class="mb-1 block text-xs font-black text-[var(--color-muted)] uppercase"
-					>
-						{t('share.textSummaryLabel')}
-					</label>
-					<div class="relative">
-						<textarea
-							id="share-text-box"
-							readonly
-							rows="5"
-							value={formattedSummaryText}
-							class="w-full resize-none border-2 border-[var(--color-border)] bg-neutral-50 p-3 font-mono text-xs font-bold select-all"
-						></textarea>
-						<div class="mt-1 flex justify-end">
-							<Button onclick={copyTextSummary} variant="primary">
-								{textCopied ? t('share.copied') : t('share.copyText')}
-							</Button>
+				{#if dailyStatus === 'plain'}
+					<!-- Formatted Text Summary Box -->
+					<div>
+						<label
+							for="share-text-box"
+							class="mb-1 block text-xs font-black text-[var(--color-muted)] uppercase"
+						>
+							{t('share.textSummaryLabel')}
+						</label>
+						<div class="relative">
+							<textarea
+								id="share-text-box"
+								readonly
+								rows="5"
+								value={formattedSummaryText}
+								class="w-full resize-none border-2 border-[var(--color-border)] bg-neutral-50 p-3 font-mono text-xs font-bold select-all"
+							></textarea>
+							<div class="mt-1 flex justify-end">
+								<Button onclick={copyTextSummary} variant="primary">
+									{textCopied ? t('share.copied') : t('share.copyText')}
+								</Button>
+							</div>
 						</div>
 					</div>
-				</div>
+				{:else}
+					<div bind:this={dailySection} tabindex="-1">
+						<p class="mb-1 text-xs font-black text-[var(--color-muted)] uppercase">
+							{t('share.textSummaryLabel')}
+						</p>
+						{#if dailyStatus === 'loading'}
+							<p role="status" class="text-sm font-bold">{t('share.grid.loading')}</p>
+						{:else if dailyStatus === 'failed'}
+							<p role="alert" class="mb-2 text-sm font-bold text-red-700">
+								{t('share.grid.failed')}
+							</p>
+							<Button onclick={retryDaily} variant="secondary">{t('share.grid.retry')}</Button>
+						{:else if daily}
+							<DailySharePreview share={daily} />
+							<div class="mt-2 flex justify-end">
+								<Button onclick={copyTextSummary} variant="primary">
+									{textCopied ? t('share.copied') : t('share.copyText')}
+								</Button>
+							</div>
+							<p role="status" class="sr-only">{textCopied ? t('share.copied') : ''}</p>
+							{#if copyFailed}
+								<p role="alert" class="mt-2 text-sm font-bold text-red-700">
+									{t('share.grid.copyFailed')}
+								</p>
+								<textarea
+									readonly
+									rows="6"
+									dir="auto"
+									value={daily.text}
+									aria-label={t('share.textSummaryLabel')}
+									onfocus={(event) => event.currentTarget.select()}
+									class="mt-1 w-full resize-none border-2 border-[var(--color-border)] bg-neutral-50 p-3 font-mono text-xs font-bold"
+								></textarea>
+							{/if}
+						{/if}
+					</div>
+				{/if}
 
 				<!-- Social Sharing Intents Row -->
 				<div>
@@ -256,25 +362,27 @@
 						{t('share.directShare')}
 					</p>
 					<div class="flex flex-wrap gap-2">
-						<a
-							href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(formattedSummaryText)}`}
-							target="_blank"
-							rel="noopener noreferrer"
-							onclick={() => handleSocialClick('twitter')}
-							class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-black px-3 py-2 text-xs font-black !text-white hover:bg-neutral-800"
-						>
-							<span>𝕏</span>
-							{t('share.shareOnX')}
-						</a>
-						<a
-							href={`https://api.whatsapp.com/send?text=${encodeURIComponent(formattedSummaryText)}`}
-							target="_blank"
-							rel="noopener noreferrer"
-							onclick={() => handleSocialClick('whatsapp')}
-							class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-[#25D366] px-3 py-2 text-xs font-black text-black hover:bg-[#1ebe5b]"
-						>
-							💬 {t('share.shareOnWhatsApp')}
-						</a>
+						{#if dailyStatus === 'plain' || dailyStatus === 'ready'}
+							<a
+								href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(formattedSummaryText)}`}
+								target="_blank"
+								rel="noopener noreferrer"
+								onclick={() => handleSocialClick('twitter')}
+								class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-black px-3 py-2 text-xs font-black !text-white hover:bg-neutral-800"
+							>
+								<span>𝕏</span>
+								{t('share.shareOnX')}
+							</a>
+							<a
+								href={`https://api.whatsapp.com/send?text=${encodeURIComponent(formattedSummaryText)}`}
+								target="_blank"
+								rel="noopener noreferrer"
+								onclick={() => handleSocialClick('whatsapp')}
+								class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-[#25D366] px-3 py-2 text-xs font-black text-black hover:bg-[#1ebe5b]"
+							>
+								💬 {t('share.shareOnWhatsApp')}
+							</a>
+						{/if}
 						<a
 							href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
 							target="_blank"
@@ -291,7 +399,7 @@
 						>
 							🖼️ {t('share.downloadCard')}
 						</a>
-						{#if canNativeShare}
+						{#if canNativeShare && (dailyStatus === 'plain' || dailyStatus === 'ready')}
 							<button
 								type="button"
 								onclick={handleNativeShare}
