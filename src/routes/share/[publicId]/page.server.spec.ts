@@ -30,6 +30,7 @@ describe('/share/[publicId] page.server.ts load', () => {
 		const mockGetPublicShare = vi.fn().mockResolvedValue(fakeShareData);
 		vi.spyOn(shareServiceModule, 'createShareService').mockReturnValue({
 			createShare: vi.fn(),
+			getDailyShare: vi.fn(),
 			getPublicShare: mockGetPublicShare,
 			revokeShare: vi.fn()
 		});
@@ -52,6 +53,7 @@ describe('/share/[publicId] page.server.ts load', () => {
 		});
 		vi.spyOn(shareServiceModule, 'createShareService').mockReturnValue({
 			createShare: vi.fn(),
+			getDailyShare: vi.fn(),
 			getPublicShare: mockGetPublicShare,
 			revokeShare: vi.fn()
 		});
@@ -68,6 +70,7 @@ describe('/share/[publicId] page.server.ts load', () => {
 	it('throws 404 when shareResult is not found', async () => {
 		vi.spyOn(shareServiceModule, 'createShareService').mockReturnValue({
 			createShare: vi.fn(),
+			getDailyShare: vi.fn(),
 			getPublicShare: vi.fn().mockRejectedValue(notFound('Shared result was not found')),
 			revokeShare: vi.fn()
 		});
