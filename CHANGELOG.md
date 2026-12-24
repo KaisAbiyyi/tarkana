@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The production migration runner now fails when migrations are requested without a
+  database connection string, instead of reporting success. It reports the recorded
+  migrations before and after, fails if the history does not cover the repository
+  journal, and keeps credentials out of its error messages. The workflow checks for
+  a connection secret first, and its `staging` choice, which had no matching
+  environment, was removed. Refs #110.
 - Result page: the share button, its loading state and the score label are now
   translated, the page no longer scrolls sideways at 320 px in any language, the
   share dialog's social buttons have readable contrast, and a failed share link

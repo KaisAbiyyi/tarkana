@@ -97,17 +97,47 @@ To ensure that multiple parallel CI workers or deployment triggers cannot execut
    ```
 
 ### Step 4: Execution via GitHub Actions (Controlled Dispatch)
-Migrations in staging and production are triggered explicitly via GitHub Actions:
+Production migrations are triggered explicitly via GitHub Actions:
 - Workflow: `.github/workflows/migration.yml`
-- Trigger: `workflow_dispatch` (Manual approval / controlled release)
-- Environment Secrets:
-  - `DIRECT_URL`: Direct PostgreSQL connection string to port 5432.
-  - `PUBLIC_SUPABASE_URL`: Supabase project reference URL.
-  - `RUN_PRODUCTION_MIGRATIONS`: `true`
+- Trigger: `workflow_dispatch` only, never on push.
+- Environment: `production` (GitHub environment names are not case sensitive, so this is the `Production` environment). There is no staging environment. Do not add one to the workflow options before it exists in the repository settings, because GitHub creates an unknown environment on first use, without protection rules or secrets.
+- Runs for the same environment are serialized; a run in progress is never cancelled.
+- The workflow sets `RUN_PRODUCTION_MIGRATIONS=true`. It is not a secret.
 
 Command executed by CI:
 ```bash
 node scripts/migrate-production.mjs
+```
+
+The script exits with code 1 when:
+- no connection string is set (`DIRECT_URL`, `POSTGRES_URL_NON_POOLING`, `DATABASE_URL` or `POSTGRES_URL`), including `npm run db:migrate:prod` by hand. The only skip with exit code 0 is a Vercel build that did not set `RUN_PRODUCTION_MIGRATIONS=true`;
+- the connection string cannot be parsed, or the database cannot be reached;
+- a migration fails;
+- after migrating, an entry of `drizzle/meta/_journal.json` is recorded neither by its timestamp nor by its file hash. Drizzle only applies entries newer than the latest recorded one, so an older gap would otherwise pass silently.
+
+### Step 5: Owner setup (once)
+1. In **Settings > Environments > Production > Environment secrets**, add:
+   - `DIRECT_URL`: a connection string that supports DDL, on port 5432. GitHub-hosted runners have no IPv6, and the Supabase direct host is IPv6 only without the IPv4 add-on, so use the **Session pooler** string unless that add-on is enabled. Percent-encode special characters in the password.
+   - `PUBLIC_SUPABASE_URL`: only needed if the pooler username is plain `postgres` instead of `postgres.<project-ref>`.
+
+   `DATABASE_URL` is accepted as an alternative to `DIRECT_URL`; one of the two is enough. Store them as environment secrets, not repository secrets, so that only jobs that pass the environment's protection rules can read them.
+2. In the same environment, enable **Required reviewers** and add yourself. Leave **Prevent self-review** off if you are the only reviewer, or you cannot approve your own runs. Under **Deployment branches and tags**, limit the environment to `main` if nothing else that deploys to `Production` needs another branch.
+3. Run **Actions > Database Migrations > Run workflow** from `main` and approve it. Do this first run when production is expected to be up to date.
+
+### Step 6: Reading the output
+A run with nothing to apply ends like this (the counts match the number of entries in the journal, 16 at the time of writing):
+
+```text
+Migrations recorded before: 16 (latest: 0015_access_rules, created_at 1798000460857 = 2026-12-23T04:34:20.857Z)
+Migrations recorded after: 16 (latest: 0015_access_rules, created_at 1798000460857 = 2026-12-23T04:34:20.857Z)
+Migrations completed successfully: applied 0, nothing to apply.
+All 16 migrations in the repository journal are recorded.
+```
+
+A run that applies migrations reports a higher count after than before and `applied N.` If it reports `Not recorded: <tags>`, compare the history with the journal before changing anything (read-only):
+
+```sql
+select id, hash, created_at from drizzle.__drizzle_migrations order by created_at;
 ```
 
 ---
@@ -120,7 +150,7 @@ Every migration that creates a `public` table must enable row level security on 
 ## 5. Rollback & Recovery Procedures
 
 If a migration encounters an error during execution:
-1. The script immediately aborts and releases the advisory lock.
+1. The script stops, releases the advisory lock and exits with code 1.
 2. Review the error details logged by `scripts/migrate-production.mjs`.
 3. Revert unapplied entries in `drizzle/meta/_journal.json` if necessary.
 4. If a partial DDL occurred prior to a failure, apply the compensatory rollback script manually via Supabase SQL Editor before re-triggering the workflow.
