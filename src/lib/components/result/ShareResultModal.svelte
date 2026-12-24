@@ -261,7 +261,7 @@
 							target="_blank"
 							rel="noopener noreferrer"
 							onclick={() => handleSocialClick('twitter')}
-							class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-black px-3 py-2 text-xs font-black text-white hover:bg-neutral-800"
+							class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-black px-3 py-2 text-xs font-black !text-white hover:bg-neutral-800"
 						>
 							<span>𝕏</span>
 							{t('share.shareOnX')}
@@ -271,7 +271,7 @@
 							target="_blank"
 							rel="noopener noreferrer"
 							onclick={() => handleSocialClick('whatsapp')}
-							class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-[#25D366] px-3 py-2 text-xs font-black text-black hover:opacity-90"
+							class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-[#25D366] px-3 py-2 text-xs font-black text-black hover:bg-[#1ebe5b]"
 						>
 							💬 {t('share.shareOnWhatsApp')}
 						</a>
@@ -280,7 +280,7 @@
 							target="_blank"
 							rel="noopener noreferrer"
 							onclick={() => handleSocialClick('linkedin')}
-							class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-[#0077b5] px-3 py-2 text-xs font-black text-white hover:opacity-90"
+							class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-[#0a66c2] px-3 py-2 text-xs font-black !text-white hover:bg-[#004182]"
 						>
 							<span>in</span>
 							{t('share.shareOnLinkedIn')}

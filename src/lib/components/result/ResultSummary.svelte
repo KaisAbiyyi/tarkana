@@ -59,7 +59,7 @@
 		</div>
 
 		<div class="grid gap-3">
-			<div class="grid grid-cols-2 gap-3">
+			<div class="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
 				<div class="border-2 border-[var(--color-border)] bg-white p-3">
 					<p class="text-xs font-black uppercase">{t('result.accuracy')}</p>
 					<p class="text-2xl font-black">{formatPercent(accuracy, locale)}</p>
