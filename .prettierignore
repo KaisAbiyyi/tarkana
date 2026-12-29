@@ -17,3 +17,6 @@ bun.lockb
 AGENTS.md
 CLAUDE.md
 skills-lock.json
+
+# Email templates: reflowing can break Supabase variables and links
+/supabase/templates/

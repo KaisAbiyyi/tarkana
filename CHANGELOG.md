@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Branded HTML templates for the confirm sign up and reset password emails, kept in `supabase/templates/`. They must be pasted into the Supabase dashboard after deployment. Refs #76.
 - No emoji anywhere: symbols are drawn icons, translated messages and shared text are plain words, and a test keeps it that way. Refs #69.
 
 ### Added

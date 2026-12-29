@@ -20,13 +20,15 @@ Replace `https://<production-domain>` with the real web origin.
    - Minimum password length: 8.
    - Keep the minimum interval between emails at 60 seconds. The app relies on it to tell a
      resend apart from a new signup (anything over 30 seconds works).
-3. **Authentication > Emails > Confirm signup**, link:
+3. **Authentication > Emails > Confirm signup**: subject `Confirm your Tarkana email`, body = the
+   whole of `supabase/templates/confirm-signup.html`. That file is the source of truth; its link is:
 
    ```html
    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&redirect_to={{ .RedirectTo }}">Confirm your email</a>
    ```
 
-4. **Authentication > Emails > Reset password**, link:
+4. **Authentication > Emails > Reset password**: subject `Reset your Tarkana password`, body = the
+   whole of `supabase/templates/reset-password.html` (source of truth). Its link is:
 
    ```html
    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery">Reset your password</a>
@@ -37,6 +39,14 @@ Replace `https://<production-domain>` with the real web origin.
 
 The templates are shared with every client of the project, so emails for accounts created in the
 Android app also link to the web confirmation page.
+
+## Template notes
+
+- Edit the files in `supabase/templates/` and paste them into the dashboard again. Do not edit the
+  dashboard copy on its own. `supabase/config.toml` points local Supabase at the same files.
+- The logo is `static/email/logo.png`, loaded from `{{ .SiteURL }}/email/logo.png`. Deploy the web
+  app before installing the templates, or the logo shows its alt text.
+- Both templates say the link expires in 1 hour. Change the text if the OTP expiry changes.
 
 ## Behaviour notes
 

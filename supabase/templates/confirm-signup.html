@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Confirm your email</title>
+<style>
+@media (prefers-color-scheme: dark) {
+	.page { background-color: #17120d !important; }
+	.card { background-color: #241d15 !important; border-color: #fff8ea !important; }
+	.head { border-color: #fff8ea !important; }
+	.text { color: #fff8ea !important; }
+	.muted { color: #cfc5b8 !important; }
+}
+</style>
+</head>
+<body class="page" style="margin:0; padding:0; background-color:#fff8ea;">
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">One click to confirm your email. The link expires in 1 hour.</div>
+<table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fff8ea" style="background-color:#fff8ea;">
+<tr>
+<td align="center" style="padding:24px 12px;">
+<!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+<tr>
+<td class="card" bgcolor="#ffffff" style="background-color:#ffffff; border-style:solid; border-color:#17120d; border-width:3px 8px 8px 3px; border-radius:12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td class="head" bgcolor="#ffcf24" style="background-color:#ffcf24; border-bottom:3px solid #17120d; border-radius:8px 4px 0 0; padding:14px 24px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td width="56" style="width:56px;"><img src="{{ .SiteURL }}/email/logo.png" width="56" height="56" alt="Logo" style="display:block; width:56px; height:56px; border:0; font:bold 12px Arial, sans-serif; color:#17120d;"></td>
+<td style="padding-left:12px; font-family:Arial, Helvetica, sans-serif; font-size:24px; font-weight:bold; color:#17120d;">Tarkana</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td style="padding:32px 24px; font-family:Arial, Helvetica, sans-serif;">
+<h1 class="text" style="margin:0 0 12px; font-size:28px; line-height:34px; font-weight:bold; color:#17120d;">Confirm your email</h1>
+<p class="text" style="margin:0 0 24px; font-size:16px; line-height:24px; color:#17120d;">Confirm your email to finish creating your Tarkana account.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td align="center" bgcolor="#ffcf24" style="background-color:#ffcf24; border-style:solid; border-color:#17120d; border-width:3px 6px 6px 3px; border-radius:8px; mso-padding-alt:14px 28px;">
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&redirect_to={{ .RedirectTo }}" style="display:inline-block; padding:14px 28px; font-family:Arial, Helvetica, sans-serif; font-size:18px; line-height:22px; font-weight:bold; color:#17120d; text-decoration:none;">Confirm your email</a>
+</td>
+</tr>
+</table>
+<p class="muted" style="margin:24px 0 0; font-size:14px; line-height:20px; color:#5f574f;">This link works once and expires in 1 hour.</p>
+<p class="muted" style="margin:20px 0 4px; font-size:14px; line-height:20px; color:#5f574f;">Button not working? Copy this link into your browser:</p>
+<p style="margin:0; font-size:12px; line-height:18px; word-break:break-all;"><a class="muted" href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&redirect_to={{ .RedirectTo }}" style="color:#5f574f; text-decoration:underline;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&redirect_to={{ .RedirectTo }}</a></p>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="muted" align="center" style="padding:20px 12px 0; font-family:Arial, Helvetica, sans-serif; font-size:13px; line-height:19px; color:#5f574f;">If you did not sign up for Tarkana, you can ignore this email.</td>
+</tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td>
+</tr>
+</table>
+</body>
+</html>
