@@ -190,3 +190,17 @@ export function humanize(value: string): string {
 		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
 		.join(' ');
 }
+
+/**
+ * The rating change that really happened. A stored delta can exceed it because a rating never goes
+ * below zero: a player at 0 who scores -10 did not move.
+ */
+export function appliedRatingChange(session: {
+	ratingBefore: number;
+	ratingAfter: number;
+	ratingDelta: number;
+}): number {
+	const { ratingBefore, ratingAfter, ratingDelta } = session;
+	if (ratingAfter > 0 || ratingDelta >= 0) return ratingDelta;
+	return 0 - Math.min(ratingBefore, -ratingDelta);
+}

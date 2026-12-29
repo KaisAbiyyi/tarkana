@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Accepting a duel opens the first question; a reload or later visit still asks before resuming. Refs #117.
+- Rating change on the result and history pages shows what really happened at the floor of zero. Refs #117.
+- Guest texts no longer promise a rating for claimed results, the Daily leaderboard tab is fully translated, and the choice stays locked until a failed submit is resent. Refs #117.
 - A round no longer gets stuck when the reply to a submitted answer is lost: resubmitting returns the stored outcome, and a fully answered round is finished when the player returns to `/challenge` or `/daily`. Refs #116.
 
 ### Changed

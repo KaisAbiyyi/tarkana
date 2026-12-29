@@ -40,7 +40,7 @@
 {#if guestHypotheticalEntry}
 	<aside
 		class="mb-6 border-[3px] border-[var(--color-accent)] bg-amber-50 p-4 shadow-[var(--shadow-hard-sm)]"
-		aria-label="Guest ranking notification"
+		aria-label={t('leaderboard.tabDaily')}
 	>
 		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 			<div>
@@ -51,10 +51,12 @@
 					})}
 				</p>
 				<p class="mt-1 text-xs font-semibold text-amber-800">
-					Score: {guestHypotheticalEntry.score} pts · Accuracy: {formatPercent(
-						guestHypotheticalEntry.accuracy,
+					{t('leaderboard.score')}: {t('dashboard.points', { value: guestHypotheticalEntry.score })} ·
+					{t('leaderboard.accuracy')}: {formatPercent(guestHypotheticalEntry.accuracy, locale)} ·
+					{t('leaderboard.solveTime')}: {formatSeconds(
+						guestHypotheticalEntry.totalTimeSeconds,
 						locale
-					)} · Time: {formatSeconds(guestHypotheticalEntry.totalTimeSeconds, locale)}
+					)}
 				</p>
 			</div>
 			<Button href="/auth/register" variant="primary" size="sm" class="whitespace-nowrap">
@@ -76,7 +78,7 @@
 {:else}
 	<!-- Desktop Table View -->
 	<div class="hidden overflow-x-auto md:block">
-		<table class="w-full border-collapse text-left" aria-label="Daily challenge leaderboard">
+		<table class="w-full border-collapse text-left" aria-label={t('leaderboard.tabDaily')}>
 			<thead>
 				<tr
 					class="border-b-[3px] border-[var(--color-border)] bg-[var(--color-paper)] text-xs font-black text-[var(--color-muted)] uppercase"

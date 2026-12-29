@@ -89,6 +89,8 @@
 	let streak = $state(0);
 	let sessionScore = $state(0);
 	let revealVisible = $state(false);
+	// A submit failed: its reply may be lost after the answer was saved, so the choice stays put.
+	let resendPending = $state(false);
 	let tabSwitchCount = 0;
 	let mounted = false;
 	const MEMORY_CELLS = Array.from({ length: 9 }, (_, index) => index);
@@ -186,6 +188,7 @@
 		if (!activeQuestion) return;
 
 		selectedAnswer = '';
+		resendPending = false;
 		feedbackStatus = null;
 		feedbackScore = 0;
 		errorMessage = null;
@@ -340,6 +343,7 @@
 
 		if (!payload?.ok) {
 			errorMessage = ARENA_LABELS.submitErrorRetry;
+			resendPending = true;
 			return;
 		}
 
@@ -639,7 +643,7 @@
 					{selectedAnswer}
 					questionType={currentQuestion.questionType}
 					disabled={loading || transitioning || revealVisible}
-					locked={feedbackStatus !== null && feedbackStatus !== 'timeout'}
+					locked={resendPending || (feedbackStatus !== null && feedbackStatus !== 'timeout')}
 					{feedbackStatus}
 					timedOut={feedbackStatus === 'timeout'}
 					onSelect={(choice) => (selectedAnswer = choice)}

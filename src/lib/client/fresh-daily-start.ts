@@ -1,6 +1,6 @@
 /**
- * One-shot hint that `/daily` just started a session, so `/challenge` can open it without the
- * unfinished-session dialog. Kept in memory on purpose: a reload, a new tab or a history entry
+ * One-shot hint that `/daily` or a duel invitation just started a session, so `/challenge` can open
+ * it without the unfinished-session dialog. Kept in memory on purpose: a reload, a new tab or a history entry
  * cannot carry it, unlike `page.state` or storage. Write it only in the browser, never during SSR.
  */
 let freshSessionId: string | null = null;
