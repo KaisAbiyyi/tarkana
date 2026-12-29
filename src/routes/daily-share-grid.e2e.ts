@@ -62,22 +62,28 @@ test.describe('Daily share grid', () => {
 		const tiles = [...review]
 			.sort((a, b) => a.orderIndex - b.orderIndex)
 			.map((q) =>
-				!q.isCorrect ? '⬛' : q.timeSpentSeconds <= q.timeLimitSeconds / 2 ? '🟩' : '🟨'
+				!q.isCorrect ? 'miss' : q.timeSpentSeconds <= q.timeLimitSeconds / 2 ? 'fast' : 'slow'
 			);
+		expect(
+			await dialog
+				.locator('[data-tile]')
+				.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-tile')))
+		).toEqual(tiles);
 		const correct = review.filter((q: { isCorrect: boolean }) => q.isCorrect).length;
-		expect(lines[0]).toMatch(new RegExp(`^Tarkana Daily #\\d+ · ${correct}/10 · 🔥1$`));
-		expect(lines.slice(1, 3)).toEqual([tiles.slice(0, 5).join(''), tiles.slice(5).join('')]);
+		expect(lines[0]).toMatch(new RegExp(`^Tarkana Daily #\\d+ · ${correct}/10 · Streak 1$`));
 		// A guest is not ranked, so there is no percentile line.
-		expect(lines).toHaveLength(4);
-		expect(lines[3]).toMatch(/\/share\/shr_[\w-]+$/);
+		expect(lines).toHaveLength(2);
+		expect(lines[1]).toMatch(/\/share\/shr_[\w-]+$/);
 		for (const q of review) {
 			expect(copied).not.toContain(q.prompt);
 			expect(copied).not.toContain(q.explanation);
 		}
 
 		const shared = await page.context().newPage();
-		await shared.goto(lines[3]);
+		await shared.goto(lines[1]);
 		const ogImage = await shared.locator('meta[property="og:image"]').getAttribute('content');
 		expect(ogImage).toContain('/api/og/share/');
+		const card = await page.request.get(new URL(ogImage!).pathname);
+		expect(card.headers()['content-type']).toBe('image/png');
 	});
 });

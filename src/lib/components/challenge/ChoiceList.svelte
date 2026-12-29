@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import type { QuestionType } from '$lib/shared/constants/challenge';
 	import type { FeedbackStatus } from '$lib/components/challenge/AnswerFeedback.svelte';
 	import SymbolGlyph from '$lib/components/challenge/SymbolGlyph.svelte';
@@ -116,9 +117,9 @@
 			>
 				<span class="answer-card__marker" class:answer-card__marker--active={isSelected}>
 					{#if state === 'correct'}
-						<span class="answer-card__check" aria-hidden="true">✓</span>
+						<span class="answer-card__check" aria-hidden="true"><Icon name="check" /></span>
 					{:else if state === 'incorrect'}
-						<span class="answer-card__cross" aria-hidden="true">✕</span>
+						<span class="answer-card__cross" aria-hidden="true"><Icon name="cross" /></span>
 					{:else}
 						{letter}
 					{/if}

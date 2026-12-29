@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import ProgressBar from '$lib/components/primitives/ProgressBar.svelte';
 	import Badge from '$lib/components/primitives/Badge.svelte';
 	import { createArenaLabels } from '$lib/shared/presentation/arena-labels';
@@ -41,7 +42,9 @@
 		class:hud__mobile-timer--expired={timerExpired}
 	>
 		<div class="hud__timer-row">
-			<span class="hud__timer-icon" aria-hidden="true">{timerExpired ? '✕' : '⏱'}</span>
+			<span class="hud__timer-icon" aria-hidden="true"
+				><Icon name={timerExpired ? 'cross' : 'stopwatch'} /></span
+			>
 			<span class="hud__timer-label">{ARENA_LABELS.remainingTime}</span>
 			<span class="hud__timer-value" aria-live="off">
 				{formatNumber(Math.max(0, remainingSeconds), locale)}<span class="hud__timer-unit"
@@ -68,7 +71,7 @@
 		<div class="hud__stat hud__stat--streak" class:hud__stat--active={streak > 1} id="hud-streak">
 			<p class="hud__stat-label">{ARENA_LABELS.streak}</p>
 			<p class="hud__stat-value">
-				{#if streak > 0}🔥{/if}
+				{#if streak > 0}<Icon name="flame" />{/if}
 				{formatNumber(streak, locale)}
 			</p>
 		</div>
@@ -95,7 +98,9 @@
 		>
 			<p class="hud__stat-label">{ARENA_LABELS.remainingTime}</p>
 			<p class="hud__stat-value">
-				<span class="hud__timer-icon mr-1" aria-hidden="true">{timerExpired ? '✕' : '⏱'}</span>
+				<span class="hud__timer-icon mr-1" aria-hidden="true"
+					><Icon name={timerExpired ? 'cross' : 'stopwatch'} /></span
+				>
 				{formatNumber(Math.max(0, remainingSeconds), locale)}<span class="hud__timer-unit"
 					>{t('format.secondUnit')}</span
 				>

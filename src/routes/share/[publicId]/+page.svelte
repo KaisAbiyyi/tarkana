@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 	import PublicShell from '$lib/components/app/PublicShell.svelte';
@@ -177,7 +178,7 @@
 								: 'bg-red-500 text-white'}"
 							aria-label="Question {q.orderIndex + 1}: {q.isCorrect ? 'Correct' : 'Incorrect'}"
 						>
-							{q.isCorrect ? '✓' : '✕'}
+							<Icon name={q.isCorrect ? 'check' : 'cross'} />
 						</div>
 					{/each}
 				</div>

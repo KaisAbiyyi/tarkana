@@ -6,9 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- No emoji anywhere: symbols are drawn icons, translated messages and shared text are plain words, and a test keeps it that way. Refs #69.
+
 ### Added
 
-- Daily share grid: an official daily's share dialog copies a spoiler-free grid (fast, slower, missed), score, streak, daily number, today's percentile for ranked players and the share link, built server-side by `POST /api/share/daily-text`. Refs #69.
+- Daily share grid: an official daily's share dialog draws a spoiler-free grid (fast, slower, missed; told apart by shape as well as colour) and copies the daily number, score, streak, today's percentile for ranked players and the share link, built server-side by `POST /api/share/daily-text`. The share card image shows the same grid, and native share attaches the card where the browser can share files. Refs #69.
 - Database access rules are tracked in migrations (`drizzle/0015_access_rules.sql`), with a read-only comparison query and rollback notes. Not applied to production automatically.
 - P1: Daily streak web UI: header flame indicator, dashboard Daily Challenge card with UTC reset countdown, and streak feedback on the daily result (additive `dailyStreak` field on the finish result).
 - P1: Daily Challenge history calendar on the daily page (accuracy tiers, freeze-covered days, month navigation), served by the additive `GET /api/challenge/daily/calendar?month=YYYY-MM`.
@@ -24,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Share and duel card images now draw their text on Vercel, which has no system fonts: the renderer ships DejaVu Sans Bold and loads only that. Refs #69.
 - The production migration runner now fails when migrations are requested without a
   database connection string, instead of reporting success. It reports the recorded
   migrations before and after, fails if the history does not cover the repository

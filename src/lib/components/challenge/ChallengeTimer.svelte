@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
+	import type { IconName } from '$lib/shared/constants/icons';
 	import ProgressBar from '$lib/components/primitives/ProgressBar.svelte';
 	import { createArenaLabels } from '$lib/shared/presentation/arena-labels';
 	import { getI18nContext } from '$lib/i18n/context';
@@ -37,16 +39,16 @@
 		}
 	});
 
-	let stateIcon = $derived.by(() => {
+	let stateIcon = $derived.by((): IconName => {
 		switch (timerState) {
 			case 'expired':
-				return '✕';
+				return 'cross';
 			case 'critical':
-				return '‼';
+				return 'bang';
 			case 'warning':
-				return '◷';
+				return 'clock';
 			default:
-				return '⏱';
+				return 'stopwatch';
 		}
 	});
 
@@ -79,7 +81,7 @@
 >
 	<div class="timer__header">
 		<div class="timer__label-group">
-			<span class="timer__icon" aria-hidden="true">{stateIcon}</span>
+			<span class="timer__icon" aria-hidden="true"><Icon name={stateIcon} /></span>
 			<span class="timer__label">{ARENA_LABELS.remainingTime}</span>
 		</div>
 		<div class="timer__digits" aria-hidden="true">

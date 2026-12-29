@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import { onDestroy } from 'svelte';
 	import { gsap } from 'gsap';
 
@@ -37,7 +38,9 @@
 	data-tone={tone}
 	role={tone === 'error' ? 'alert' : 'status'}
 >
-	<span aria-hidden="true">{tone === 'error' ? '!' : tone === 'success' ? '✓' : 'i'}</span>
+	<span aria-hidden="true"
+		>{#if tone === 'success'}<Icon name="check" />{:else}{tone === 'error' ? '!' : 'i'}{/if}</span
+	>
 	{message}
 </p>
 

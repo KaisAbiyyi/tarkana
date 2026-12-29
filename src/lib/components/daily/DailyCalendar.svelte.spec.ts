@@ -49,7 +49,7 @@ describe('DailyCalendar', () => {
 		expect(
 			['01', '02', '03', '04', '21'].map((day) => cell(`2026-12-${day}`).dataset.mark)
 		).toEqual(['high', 'mid', 'low', 'freeze', 'freeze_pending']);
-		expect(cell('2026-12-01').textContent).toContain('★');
+		expect(cell('2026-12-01').querySelector('[data-icon="star"]')).not.toBeNull();
 		expect(cell('2026-12-01').textContent).toContain('100%');
 		expect(cell('2026-12-01').textContent).toContain('Completed, 100% accuracy');
 		expect(cell('2026-12-04').textContent).toContain('Freeze used');
