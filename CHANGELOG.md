@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Share and duel card images now draw their text on Vercel, which has no system fonts: the renderer ships DejaVu Sans Bold and loads only that. Refs #69.
 - The production migration runner now fails when migrations are requested without a
   database connection string, instead of reporting success. It reports the recorded
   migrations before and after, fails if the history does not cover the repository

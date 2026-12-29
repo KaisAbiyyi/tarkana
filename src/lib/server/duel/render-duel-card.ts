@@ -1,4 +1,4 @@
-import { Resvg } from '@resvg/resvg-js';
+import { CARD_FONT, cardName, fitFontSize, renderCardPng } from '$lib/server/share/card-png';
 import type { ChallengeType } from '$lib/shared/constants/challenge';
 
 export interface RenderDuelCardOptions {
@@ -18,7 +18,7 @@ function escapeXml(unsafe: string): string {
 }
 
 export function renderDuelCardSvg(options: RenderDuelCardOptions): string {
-	const displayName = escapeXml(options.creatorDisplayName || 'A player');
+	const displayName = escapeXml(cardName(options.creatorDisplayName));
 	const typeUpper = (options.sourceChallengeType || 'standard').toUpperCase();
 	const modeLabel = `${typeUpper} LOGIC`;
 	const questionCountText = `${options.totalQuestions || 10} PUZZLES`;
@@ -45,18 +45,18 @@ export function renderDuelCardSvg(options: RenderDuelCardOptions): string {
 	<g transform="translate(60, 60)">
 		<!-- Brand Pill -->
 		<rect x="0" y="0" width="170" height="42" rx="4" fill="#f59e0b" stroke="#1c1917" stroke-width="3" />
-		<text x="85" y="28" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="20" fill="#1c1917" text-anchor="middle" letter-spacing="2">TARKANA</text>
+		<text x="85" y="28" font-family="${CARD_FONT}" font-weight="900" font-size="20" fill="#1c1917" text-anchor="middle" letter-spacing="2">TARKANA</text>
 
 		<!-- Subtitle / Mode -->
-		<text x="190" y="28" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="18" fill="#78716c" letter-spacing="1">ASYNC LOGIC DUEL</text>
+		<text x="190" y="28" font-family="${CARD_FONT}" font-weight="800" font-size="18" fill="#78716c" letter-spacing="1">ASYNC LOGIC DUEL</text>
 	</g>
 
 	<!-- Invitation Title -->
 	<g transform="translate(60, 135)">
-		<text x="0" y="36" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="38" fill="#1c1917">
+		<text x="0" y="36" font-family="${CARD_FONT}" font-weight="900" font-size="${fitFontSize(`${cardName(options.creatorDisplayName)} challenged you to a duel!`, 38)}" fill="#1c1917">
 			${displayName} challenged you to a duel!
 		</text>
-		<text x="0" y="74" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="20" fill="#78716c">
+		<text x="0" y="74" font-family="${CARD_FONT}" font-weight="700" font-size="20" fill="#78716c">
 			Can you solve the exact same puzzles faster and more accurately?
 		</text>
 	</g>
@@ -66,33 +66,33 @@ export function renderDuelCardSvg(options: RenderDuelCardOptions): string {
 	<g transform="translate(60, 240)">
 		<rect x="6" y="6" width="330" height="190" rx="8" fill="#1c1917" />
 		<rect x="0" y="0" width="330" height="190" rx="8" fill="#fde047" stroke="#1c1917" stroke-width="4" />
-		<text x="24" y="44" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="15" fill="#854d0e" letter-spacing="1">CHALLENGE MODE</text>
-		<text x="24" y="110" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="34" fill="#1c1917">${modeLabel}</text>
-		<text x="24" y="152" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="18" fill="#854d0e">Timed Reasoning</text>
+		<text x="24" y="44" font-family="${CARD_FONT}" font-weight="900" font-size="15" fill="#854d0e" letter-spacing="1">CHALLENGE MODE</text>
+		<text x="24" y="110" font-family="${CARD_FONT}" font-weight="900" font-size="${fitFontSize(modeLabel, 34, 300)}" fill="#1c1917">${modeLabel}</text>
+		<text x="24" y="152" font-family="${CARD_FONT}" font-weight="700" font-size="18" fill="#854d0e">Timed Reasoning</text>
 	</g>
 
 	<!-- Benchmark Set Card -->
 	<g transform="translate(425, 240)">
 		<rect x="6" y="6" width="330" height="190" rx="8" fill="#1c1917" />
 		<rect x="0" y="0" width="330" height="190" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="4" />
-		<text x="24" y="44" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="15" fill="#78716c" letter-spacing="1">BENCHMARK SET</text>
-		<text x="24" y="110" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="36" fill="#1c1917">${questionCountText}</text>
-		<text x="24" y="152" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="18" fill="#16a34a">Identical Puzzle Snapshot</text>
+		<text x="24" y="44" font-family="${CARD_FONT}" font-weight="900" font-size="15" fill="#78716c" letter-spacing="1">BENCHMARK SET</text>
+		<text x="24" y="110" font-family="${CARD_FONT}" font-weight="900" font-size="36" fill="#1c1917">${questionCountText}</text>
+		<text x="24" y="152" font-family="${CARD_FONT}" font-weight="700" font-size="18" fill="#16a34a">Identical Puzzle Snapshot</text>
 	</g>
 
 	<!-- Blind Duel Secrecy Card -->
 	<g transform="translate(790, 240)">
 		<rect x="6" y="6" width="330" height="190" rx="8" fill="#1c1917" />
 		<rect x="0" y="0" width="330" height="190" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="4" />
-		<text x="24" y="44" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="15" fill="#78716c" letter-spacing="1">TARGET BENCHMARK</text>
-		<text x="24" y="110" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="36" fill="#2563eb">LOCKED</text>
-		<text x="24" y="152" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="18" fill="#78716c">Revealed after you finish</text>
+		<text x="24" y="44" font-family="${CARD_FONT}" font-weight="900" font-size="15" fill="#78716c" letter-spacing="1">TARGET BENCHMARK</text>
+		<text x="24" y="110" font-family="${CARD_FONT}" font-weight="900" font-size="36" fill="#2563eb">LOCKED</text>
+		<text x="24" y="152" font-family="${CARD_FONT}" font-weight="700" font-size="18" fill="#78716c">Revealed after you finish</text>
 	</g>
 
 	<!-- Footer Callout Bar -->
 	<g transform="translate(60, 490)">
 		<rect width="1060" height="60" rx="8" fill="#1c1917" />
-		<text x="530" y="38" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="18" fill="#fde047" text-anchor="middle" letter-spacing="1.5">
+		<text x="530" y="38" font-family="${CARD_FONT}" font-weight="900" font-size="18" fill="#fde047" text-anchor="middle" letter-spacing="1.5">
 			ACCEPT THE DUEL &amp; MATCH SCORES • PLAY NOW AT ${host}
 		</text>
 	</g>
@@ -102,8 +102,5 @@ export function renderDuelCardSvg(options: RenderDuelCardOptions): string {
 
 export function renderDuelCardPng(options: RenderDuelCardOptions): Buffer {
 	const svg = renderDuelCardSvg(options);
-	const resvg = new Resvg(svg, {
-		fitTo: { mode: 'width', value: 1200 }
-	});
-	return resvg.render().asPng();
+	return renderCardPng(svg);
 }
