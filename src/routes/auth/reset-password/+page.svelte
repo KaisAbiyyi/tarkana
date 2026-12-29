@@ -29,7 +29,7 @@
 	<AuthCard {title} description={blocked || f?.success ? '' : t('auth.newPasswordDescription')}>
 		{#if f?.success}
 			<div class="grid gap-5">
-				<AuthFeedback message={f.message} type="success" />
+				<AuthFeedback message={f.message} type={f.othersStillSignedIn ? 'error' : 'success'} />
 				<Button href="/dashboard">{t('auth.goToDashboard')}</Button>
 			</div>
 		{:else if blocked}

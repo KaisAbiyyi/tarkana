@@ -8,6 +8,7 @@ import { getOrSetDistinctId } from '$lib/server/analytics/distinct-id';
 import { getGuestToken } from '$lib/server/sessions/guest-token';
 import { signupRedirectUrl } from '$lib/server/auth/email-links';
 import { allowEmailRequest } from '$lib/server/auth/email-request-limit';
+import { logger } from '$lib/server/observability/logger';
 import type { User } from '@supabase/supabase-js';
 
 /**
@@ -95,6 +96,12 @@ export const actions = {
 				error.code === 'email_exists' ||
 				error.code === 'over_email_send_rate_limit'
 			) {
+				// Also raised when the project-wide email quota is used up and nobody gets mail.
+				if (error.code === 'over_email_send_rate_limit') {
+					logger.warn('Signup email was rate limited', {
+						context: { status: error.status, errorCode: error.code }
+					});
+				}
 				return confirmationSent;
 			}
 			if (error.code === 'weak_password') {

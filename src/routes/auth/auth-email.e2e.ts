@@ -44,7 +44,11 @@ async function emailedLink(page: Page, to: string, subject: RegExp): Promise<str
 	return link;
 }
 
-test('signup, confirm, recover and sign in with real emails', async ({ page, context }) => {
+test('signup, confirm, recover and sign in with real emails', async ({
+	page,
+	context,
+	browser
+}) => {
 	test.skip(!mailpit, 'MAILPIT_URL is not set');
 	const email = `e2e-${Date.now()}@example.com`;
 	const password = 'first-password-1';
@@ -64,6 +68,17 @@ test('signup, confirm, recover and sign in with real emails', async ({ page, con
 	// No guest cookie here, so there is nothing to claim.
 	await page.waitForURL('**/dashboard');
 
+	// A second, independent session, as on another device.
+	const other = await (await browser.newContext()).newPage();
+	const signIn = async (target: Page, secret: string) => {
+		await target.goto('/auth/login');
+		await target.getByLabel('Email').fill(email);
+		await target.locator('input[name="password"]').fill(secret);
+		await target.getByRole('button', { name: 'Log in', exact: true }).click();
+		await target.waitForURL('**/dashboard');
+	};
+	await signIn(other, password);
+
 	await context.clearCookies();
 	await page.goto(confirm);
 	await page.getByRole('button', { name: 'Confirm email' }).click();
@@ -80,10 +95,12 @@ test('signup, confirm, recover and sign in with real emails', async ({ page, con
 	await page.getByRole('button', { name: 'Save password' }).click();
 	await expect(page.getByRole('status')).toContainText('updated');
 
+	// The session that reset the password survives; the other one is gone.
+	await page.goto('/dashboard');
+	await expect(page).toHaveURL(/\/dashboard$/);
+	await other.goto('/dashboard');
+	await expect(other).toHaveURL(/\/auth\/login/);
+
 	await context.clearCookies();
-	await page.goto('/auth/login');
-	await page.getByLabel('Email').fill(email);
-	await page.locator('input[name="password"]').fill('second-password-2');
-	await page.getByRole('button', { name: 'Log in', exact: true }).click();
-	await page.waitForURL('**/dashboard');
+	await signIn(page, 'second-password-2');
 });

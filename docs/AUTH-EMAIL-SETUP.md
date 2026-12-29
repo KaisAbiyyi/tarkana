@@ -43,6 +43,12 @@ Android app also link to the web confirmation page.
 - Allowed `type` values: `email`, `signup`, `recovery`.
 - Setting a new password is possible for 15 minutes after a verified recovery link, in the same
   browser.
+- A password reset signs out every other session of the account, including the Android app, which
+  then has to sign in with the new password. An access token already issued stays valid until it
+  expires wherever it is checked without asking Auth. If signing out fails, the player is told that
+  other devices may still be signed in.
+- A warning `Signup email was rate limited` can mean the project-wide email quota is used up: the
+  player sees the usual message but receives nothing.
 - Email requests are rate limited per IP and per address
   (`src/lib/server/auth/email-request-limit.ts`). Supabase's own limits also apply.
 

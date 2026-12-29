@@ -12,6 +12,10 @@ vi.mock('$lib/server/sessions/auth-guest-claim', () => ({
 	tryClaimGuestSessionOnAuth: (...args: unknown[]) => claim(...args)
 }));
 const track = vi.fn();
+const warn = vi.fn();
+vi.mock('$lib/server/observability/logger', () => ({
+	logger: { warn: (...args: unknown[]) => warn(...args), error: vi.fn(), info: vi.fn() }
+}));
 vi.mock('$lib/server/analytics/analytics-service', () => ({
 	getAnalyticsService: () => ({ identify: vi.fn(), track })
 }));
@@ -39,6 +43,7 @@ const auth = {
 	exchangeCodeForSession: vi.fn(),
 	resetPasswordForEmail: vi.fn(),
 	updateUser: vi.fn(),
+	signOut: vi.fn(),
 	signUp: vi.fn()
 };
 
@@ -243,12 +248,32 @@ describe('reset password', () => {
 
 	it('updates the password once', async () => {
 		auth.updateUser.mockResolvedValue({ error: null });
+		auth.signOut.mockResolvedValue({ error: null });
 		const jar = granted();
 		expect(await run(resetActions.default, event('12345678', jar))).toMatchObject({
 			success: true
 		});
 		expect(await run(resetActions.default, event('12345678', jar))).toMatchObject({ status: 403 });
 		expect(auth.updateUser).toHaveBeenCalledTimes(1);
+		expect(auth.signOut).toHaveBeenCalledExactlyOnceWith({ scope: 'others' });
+	});
+
+	it('says so when other sessions could not be signed out', async () => {
+		auth.updateUser.mockResolvedValue({ error: null });
+		auth.signOut.mockResolvedValue({
+			error: { status: 500, code: 'unexpected_failure', message: 'secret detail' }
+		});
+		const result = await run(resetActions.default, event('12345678', granted()));
+		expect(result).toMatchObject({ success: true, othersStillSignedIn: true });
+		expect(warn).toHaveBeenCalledWith(expect.any(String), {
+			context: { status: 500, errorCode: 'unexpected_failure' }
+		});
+	});
+
+	it('keeps every session when the password was not changed', async () => {
+		auth.updateUser.mockResolvedValue({ error: { status: 422, code: 'same_password' } });
+		await run(resetActions.default, event('12345678', granted()));
+		expect(auth.signOut).not.toHaveBeenCalled();
 	});
 });
 
@@ -285,6 +310,13 @@ describe('register', () => {
 
 		expect([confirmed, unconfirmed, limited, named]).toEqual([fresh, fresh, fresh, fresh]);
 		expect(track).toHaveBeenCalledTimes(1);
+		const signupWarnings = warn.mock.calls.filter(([text]) => text.startsWith('Signup'));
+		expect(signupWarnings).toEqual([
+			[
+				'Signup email was rate limited',
+				{ context: { status: 429, errorCode: 'over_email_send_rate_limit' } }
+			]
+		]);
 		expect(auth.signUp.mock.calls[0][0].options.emailRedirectTo).toBe(
 			`${ORIGIN}/auth/confirm?claimSession=${CLAIM}`
 		);

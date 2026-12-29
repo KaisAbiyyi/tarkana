@@ -33,6 +33,16 @@ export const actions = {
 		}
 
 		clearRecoveryGrant(event);
+
+		// Someone else may hold a session, which is why people reset passwords.
+		const { error: revokeError } = await event.locals.supabase.auth.signOut({ scope: 'others' });
+		if (revokeError) {
+			logger.warn('Signing out other sessions failed after a password reset', {
+				context: { status: revokeError.status, errorCode: revokeError.code }
+			});
+			return { success: true, othersStillSignedIn: true, message: t('auth.othersNotSignedOut') };
+		}
+
 		return { success: true, message: t('auth.passwordUpdated') };
 	}
 } satisfies Actions;

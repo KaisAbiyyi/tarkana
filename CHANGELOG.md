@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Password recovery on the web (forgot-password and new-password pages) and an `/auth/confirm` page for emailed token-hash and PKCE links. Dashboard setup: `docs/AUTH-EMAIL-SETUP.md`. Refs #76.
+- Password recovery on the web (forgot-password and new-password pages) and an `/auth/confirm` page for emailed token-hash and PKCE links. Dashboard setup: `docs/AUTH-EMAIL-SETUP.md`. Resetting a password signs out the account's other sessions, including Android. Refs #76.
 - Daily share grid: an official daily's share dialog copies a spoiler-free grid (fast, slower, missed), score, streak, daily number, today's percentile for ranked players and the share link, built server-side by `POST /api/share/daily-text`. Refs #69.
 - Database access rules are tracked in migrations (`drizzle/0015_access_rules.sql`), with a read-only comparison query and rollback notes. Not applied to production automatically.
 - P1: Daily streak web UI: header flame indicator, dashboard Daily Challenge card with UTC reset countdown, and streak feedback on the daily result (additive `dailyStreak` field on the finish result).

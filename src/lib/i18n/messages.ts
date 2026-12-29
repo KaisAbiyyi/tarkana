@@ -1235,6 +1235,20 @@ export const messages = {
 		'आपका पासवर्ड बदल दिया गया है।',
 		'Пароль обновлён.'
 	],
+	'auth.othersNotSignedOut': [
+		'Your password has been updated, but we could not sign out your other devices. They may still be signed in. Reset your password again to retry.',
+		'Kata sandi sudah diperbarui, tetapi perangkat lain gagal dikeluarkan dan mungkin masih masuk. Atur ulang kata sandi sekali lagi untuk mencoba ulang.',
+		'Tu contraseña se actualizó, pero no pudimos cerrar la sesión en tus otros dispositivos. Puede que sigan conectados. Restablécela de nuevo para reintentarlo.',
+		'Votre mot de passe a été mis à jour, mais vos autres appareils n’ont pas pu être déconnectés. Réinitialisez-le à nouveau pour réessayer.',
+		'Dein Passwort wurde aktualisiert, aber deine anderen Geräte konnten nicht abgemeldet werden. Setze es erneut zurück, um es nochmal zu versuchen.',
+		'Sua senha foi atualizada, mas não foi possível sair dos outros dispositivos. Redefina a senha novamente para tentar outra vez.',
+		'密码已更新，但未能退出其他设备，它们可能仍处于登录状态。请再次重置密码以重试。',
+		'パスワードは更新されましたが、他のデバイスをログアウトできませんでした。もう一度再設定してお試しください。',
+		'비밀번호는 변경되었지만 다른 기기에서 로그아웃하지 못했습니다. 다시 재설정해 재시도하세요.',
+		'تم تحديث كلمة المرور، لكن تعذر تسجيل الخروج من أجهزتك الأخرى. أعد تعيينها مرة أخرى للمحاولة.',
+		'पासवर्ड बदल गया है, पर आपके अन्य डिवाइस साइन आउट नहीं हो सके। दोबारा प्रयास के लिए फिर से रीसेट करें।',
+		'Пароль обновлён, но выйти на других устройствах не удалось. Сбросьте пароль ещё раз, чтобы повторить.'
+	],
 	'auth.samePassword': [
 		'Choose a password different from your current one.',
 		'Pilih kata sandi yang berbeda dari yang sekarang.',
