@@ -6,6 +6,20 @@ import { tryClaimGuestSessionOnAuth } from '$lib/server/sessions/auth-guest-clai
 import { getAnalyticsService } from '$lib/server/analytics/analytics-service';
 import { getOrSetDistinctId } from '$lib/server/analytics/distinct-id';
 import { getGuestToken } from '$lib/server/sessions/guest-token';
+import { signupRedirectUrl } from '$lib/server/auth/email-links';
+import { allowEmailRequest } from '$lib/server/auth/email-request-limit';
+import type { User } from '@supabase/supabase-js';
+
+/**
+ * With email confirmation on, Supabase answers a repeated signup like a new one: an already
+ * confirmed address comes back with no identities, an unconfirmed one as the older account
+ * with a freshly sent email.
+ */
+function isRepeatedSignup(user: User): boolean {
+	if (user.identities?.length === 0) return true;
+	if (!user.confirmation_sent_at) return false;
+	return Date.parse(user.confirmation_sent_at) - Date.parse(user.created_at) > 30_000;
+}
 
 export const load: PageServerLoad = async (event) => {
 	const user = await event.locals.getUser();
@@ -52,20 +66,45 @@ export const actions = {
 			});
 		}
 
+		if (!(await allowEmailRequest(event, 'signup', email))) {
+			return fail(429, { displayName, email, message: t('auth.tooManyRequests'), errors: {} });
+		}
+
+		const claimSession = event.url.searchParams.get('claimSession');
 		const { data, error } = await event.locals.supabase.auth.signUp({
 			email,
 			password,
-			options: { data: { full_name: displayName, display_name: displayName } }
+			options: {
+				data: { full_name: displayName, display_name: displayName },
+				emailRedirectTo: signupRedirectUrl(event.url.origin, claimSession)
+			}
 		});
 
+		const confirmationSent = {
+			success: true,
+			displayName,
+			email,
+			message: t('auth.confirmEmail')
+		};
+
 		if (error) {
-			if (error.status === 422 || error.message.toLowerCase().includes('already registered')) {
-				return fail(400, { displayName, email, message: t('auth.emailRegistered'), errors: {} });
+			// Both mean the address is taken. Supabase still names it when phone confirmation
+			// is off, and the resend delay only applies to an existing address.
+			if (
+				error.code === 'user_already_exists' ||
+				error.code === 'email_exists' ||
+				error.code === 'over_email_send_rate_limit'
+			) {
+				return confirmationSent;
+			}
+			if (error.code === 'weak_password') {
+				const errors = { password: t('validation.passwordLength') };
+				return fail(400, { displayName, email, errors });
 			}
 			return fail(400, { displayName, email, message: t('auth.requestFailed'), errors: {} });
 		}
 
-		if (data.user) {
+		if (data.user && !isRepeatedSignup(data.user)) {
 			try {
 				const distinctId = getOrSetDistinctId(event);
 				const hasGuestToken = Boolean(getGuestToken(event));
@@ -85,17 +124,11 @@ export const actions = {
 		}
 
 		if (data.session) {
-			const claimSession = event.url.searchParams.get('claimSession');
 			const claimedId = await tryClaimGuestSessionOnAuth(event, data.session.user, claimSession);
 			redirect(303, claimedId ? `/result/${claimedId}` : '/dashboard');
 		}
 
-		return {
-			success: true,
-			displayName,
-			email,
-			message: t('auth.confirmEmail')
-		};
+		return confirmationSent;
 	},
 
 	google: async (event) => {

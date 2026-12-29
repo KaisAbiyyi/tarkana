@@ -23,6 +23,11 @@
 	let f = $derived(form as any);
 	let loading = $state(false);
 	let googleLoading = $state(false);
+	// A bare `?/register` would drop the guest session the player wants to claim.
+	let registerAction = $derived.by(() => {
+		const claim = page.url.searchParams.get('claimSession');
+		return claim ? `?/register&claimSession=${encodeURIComponent(claim)}` : '?/register';
+	});
 
 	onMount(() => {
 		const claimSession = page.url.searchParams.get('claimSession');
@@ -41,11 +46,19 @@
 	<AuthCard title={t('auth.registerTitle')} description={t('auth.registerDescription')}>
 		{#if form?.success}
 			<AuthFeedback message={form.message} type="success" />
+			<p class="mt-6 flex flex-wrap justify-center gap-4 text-sm font-bold">
+				<a href="/auth/login" class="text-[var(--color-accent-strong)] underline"
+					>{t('nav.login')}</a
+				>
+				<a href="/auth/forgot-password" class="text-[var(--color-accent-strong)] underline"
+					>{t('auth.forgotLink')}</a
+				>
+			</p>
 		{:else}
 			<form
 				class="grid gap-5"
 				method="POST"
-				action="?/register"
+				action={registerAction}
 				use:enhance={() => {
 					loading = true;
 					return async ({ update }) => {

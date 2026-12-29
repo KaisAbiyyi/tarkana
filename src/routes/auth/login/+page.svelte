@@ -62,6 +62,11 @@
 				disabled={loading || googleLoading}
 				required
 			/>
+			<a
+				href="/auth/forgot-password"
+				class="justify-self-end text-sm font-bold text-[var(--color-accent-strong)] underline hover:text-[var(--color-ink)]"
+				>{t('auth.forgotLink')}</a
+			>
 			<Button type="submit" {loading} disabled={googleLoading}>
 				{loading ? t('auth.loggingIn') : t('nav.login')}
 			</Button>
