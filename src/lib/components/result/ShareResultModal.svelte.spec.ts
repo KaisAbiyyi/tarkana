@@ -8,7 +8,7 @@ import type { DailyShareDto } from '$lib/shared/types/share';
 vi.mock('$lib/client/analytics', () => ({ analytics: { track: vi.fn() } }));
 
 const daily: DailyShareDto = {
-	text: 'Tarkana Daily #7 · 2/3 · 🔥4\n🟩🟨⬛\nTop 40% so far today\nhttps://x/share/shr_abc',
+	text: 'Tarkana Daily #7 · 2/3 · Streak 4\nTop 40% so far today\nhttps://x/share/shr_abc',
 	number: 7,
 	tiles: ['fast', 'slow', 'miss'],
 	streak: 4,
@@ -26,8 +26,7 @@ const props = {
 	totalTimeSeconds: 30,
 	logicRank: 'Unranked',
 	challengeType: 'daily' as const,
-	challengeDate: '2026-09-28',
-	questions: [{ orderIndex: 0, isCorrect: true }]
+	challengeDate: '2026-09-28'
 };
 
 const reply = (data: unknown, ok = true) =>
@@ -36,7 +35,7 @@ const reply = (data: unknown, ok = true) =>
 describe('ShareResultModal daily share', () => {
 	afterEach(() => vi.restoreAllMocks());
 
-	it('copies the server text and describes the grid without emoji', async () => {
+	it('copies the server text and draws and describes the grid', async () => {
 		vi.spyOn(window, 'fetch').mockResolvedValue(reply({ daily }));
 		const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
 		render(ShareResultModal, props);
@@ -45,7 +44,11 @@ describe('ShareResultModal daily share', () => {
 			name: 'Tarkana Daily #7. 2 of 3 correct: 1 fast, 1 slower, 1 missed. Streak: 4. Top 40% so far today.'
 		});
 		await expect.element(preview).toBeVisible();
-		expect(preview.element().textContent).toContain('🟩🟨⬛');
+		expect(
+			[...preview.element().querySelectorAll('[data-tile]')].map((el) =>
+				el.getAttribute('data-tile')
+			)
+		).toEqual(['fast', 'slow', 'miss']);
 
 		await page.getByRole('button', { name: 'Copy Result Text' }).click();
 		expect(writeText).toHaveBeenCalledWith(daily.text);
@@ -90,6 +93,28 @@ describe('ShareResultModal daily share', () => {
 		expect(document.activeElement?.closest('[role="dialog"]')).not.toBeNull();
 		await userEvent.keyboard('{Tab}');
 		await expect.element(close).toHaveFocus();
+	});
+
+	it('shares the card image with the text when the browser supports files', async () => {
+		vi.spyOn(window, 'fetch').mockImplementation(async (input) =>
+			String(input).startsWith('/api/og/')
+				? new Response(new Blob(['png'], { type: 'image/png' }))
+				: reply({ daily })
+		);
+		const share = vi.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+		Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
+		render(ShareResultModal, props);
+
+		await expect.element(page.getByTestId('daily-share-preview')).toBeVisible();
+		await page.getByRole('button', { name: 'More Options' }).click();
+
+		const [data] = share.mock.calls[0];
+		expect(data.files[0].name).toBe('tarkana-shr_abc.png');
+		expect(data.text).toBe(daily.text);
+		expect(data.url).toBeUndefined();
+		Reflect.deleteProperty(navigator, 'share');
+		Reflect.deleteProperty(navigator, 'canShare');
 	});
 
 	it('keeps the plain summary for other rounds and unofficial dailies', async () => {

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Button from '$lib/components/primitives/Button.svelte';
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import { getI18nContext } from '$lib/i18n/context';
 	import { analytics } from '$lib/client/analytics';
 	import type { ChallengeType } from '$lib/shared/constants/challenge';
@@ -15,11 +16,6 @@
 	import DailySharePreview from './DailySharePreview.svelte';
 	import type { DailyShareDto } from '$lib/shared/types/share';
 
-	type QuestionReview = {
-		orderIndex: number;
-		isCorrect: boolean;
-	};
-
 	type Props = {
 		isOpen: boolean;
 		onClose: () => void;
@@ -33,7 +29,6 @@
 		logicRank: string;
 		challengeType: ChallengeType;
 		challengeDate?: string;
-		questions: QuestionReview[];
 	};
 
 	let {
@@ -48,8 +43,7 @@
 		totalTimeSeconds,
 		logicRank,
 		challengeType,
-		challengeDate,
-		questions
+		challengeDate
 	}: Props = $props();
 
 	const { locale, t } = getI18nContext();
@@ -140,14 +134,6 @@
 		};
 	}
 
-	// Construct Wordle-style emoji grid
-	let emojiGrid = $derived.by(() => {
-		const sorted = [...questions].sort((a, b) => a.orderIndex - b.orderIndex);
-		const tiles = sorted.map((q) => (q.isCorrect ? '🟩' : '🟥')).join('');
-		const correct = sorted.filter((q) => q.isCorrect).length;
-		return `${tiles} (${correct}/${sorted.length})`;
-	});
-
 	let formattedSummaryText = $derived.by(() => {
 		if (daily) return daily.text;
 		const modeHeader = isDaily
@@ -159,7 +145,6 @@
 			t('share.textAccuracy', { accuracy: formatPercent(Math.round(accuracy), locale) }),
 			t('share.textTime', { time: formatSeconds(totalTimeSeconds, locale) }),
 			t('share.textRank', { rank: labelRank(logicRank, locale) }),
-			emojiGrid,
 			'',
 			t('share.textChallenge', { url: shareUrl })
 		].join('\n');
@@ -199,15 +184,48 @@
 		}
 	}
 
+	// The card image is fetched while the dialog is open, not on click: navigator.share() must
+	// run inside the user's gesture.
+	let cardFile = $state<File | null>(null);
+
+	async function loadCardFile(id: string, signal: AbortSignal) {
+		const name = `tarkana-${id}.png`;
+		const probe = new File([], name, { type: 'image/png' });
+		if (!navigator.canShare?.({ files: [probe] })) return;
+		try {
+			const response = await fetch(`/api/og/share/${id}.png`, { signal });
+			if (!response.ok) return;
+			cardFile = new File([await response.blob()], name, { type: 'image/png' });
+		} catch {
+			// Text-only sharing still works.
+		}
+	}
+
+	$effect(() => {
+		if (!isOpen) return;
+		const controller = new AbortController();
+		void loadCardFile(publicId, controller.signal);
+		return () => {
+			controller.abort();
+			cardFile = null;
+		};
+	});
+
 	async function handleNativeShare() {
 		if (typeof navigator !== 'undefined' && navigator.share) {
 			try {
-				await navigator.share({
-					title: t('share.resultTitle'),
-					text: formattedSummaryText,
-					// The daily text already ends with the link.
-					...(daily ? {} : { url: shareUrl })
-				});
+				const withCard = cardFile ? { files: [cardFile], text: formattedSummaryText } : null;
+				await navigator.share(
+					withCard && navigator.canShare(withCard)
+						? // Both texts already end with the link; many apps drop `url` next to a file.
+							{ title: t('share.resultTitle'), ...withCard }
+						: {
+								title: t('share.resultTitle'),
+								text: formattedSummaryText,
+								// The daily text already ends with the link.
+								...(daily ? {} : { url: shareUrl })
+							}
+				);
 				analytics.track('result_shared', {
 					session_id: sessionId,
 					platform: 'native_share',
@@ -258,7 +276,7 @@
 				onclick={onClose}
 				aria-label={t('share.closeDialog')}
 			>
-				✕
+				<Icon name="cross" />
 			</button>
 
 			<header class="mb-4 pe-8">
@@ -380,7 +398,8 @@
 								onclick={() => handleSocialClick('whatsapp')}
 								class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-[#25D366] px-3 py-2 text-xs font-black text-black hover:bg-[#1ebe5b]"
 							>
-								💬 {t('share.shareOnWhatsApp')}
+								<Icon name="chat" />
+								{t('share.shareOnWhatsApp')}
 							</a>
 						{/if}
 						<a
@@ -397,7 +416,8 @@
 							href={`/api/og/share/${publicId}.png?download=1`}
 							class="inline-flex items-center gap-1.5 border-2 border-[var(--color-border)] bg-white px-3 py-2 text-xs font-black text-[var(--color-foreground)] shadow-[2px_2px_0px_#1c1917] hover:bg-neutral-50"
 						>
-							🖼️ {t('share.downloadCard')}
+							<Icon name="image" />
+							{t('share.downloadCard')}
 						</a>
 						{#if canNativeShare && (dailyStatus === 'plain' || dailyStatus === 'ready')}
 							<button

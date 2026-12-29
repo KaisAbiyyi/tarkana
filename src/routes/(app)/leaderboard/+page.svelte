@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import type { PageData } from './$types';
@@ -541,7 +542,8 @@
 				<div
 					class="border-2 border-dashed border-amber-500 bg-amber-50 p-4 text-xs font-bold text-amber-900 sm:text-sm"
 				>
-					⚠️ {t('leaderboard.unrankedNotice')}
+					<Icon name="alert" />
+					{t('leaderboard.unrankedNotice')}
 				</div>
 			{/if}
 

@@ -143,7 +143,7 @@ describe.skipIf(!dbUrl)('daily share against PostgreSQL', () => {
 		const share = await service().getDailyShare(event(owner), { sessionId: session.id });
 
 		expect(share).toMatchObject({ tiles: ['fast', 'slow', 'miss'], streak: 1, percentile: 100 });
-		expect(share!.text).toContain('· 2/3 · 🔥1\n🟩🟨⬛\nTop 100% so far today\n');
+		expect(share!.text).toContain('· 2/3 · Streak 1\nTop 100% so far today\n');
 		expect(share!.text).toMatch(/\/share\/shr_[\w-]+$/);
 
 		const payload = JSON.stringify(share);
@@ -161,6 +161,12 @@ describe.skipIf(!dbUrl)('daily share against PostgreSQL', () => {
 			sessionId: session.id
 		});
 		expect(later?.percentile).toBeNull();
+
+		// The public card DTO carries the grid and daily number, never streak or percentile.
+		const publicId = share!.text.split('/share/')[1];
+		const card = await service().getPublicShare(publicId);
+		expect(card.daily).toEqual({ number: share!.number, tiles: share!.tiles });
+		expect(JSON.stringify(card)).not.toContain(secret);
 
 		await expect(
 			service().getDailyShare(event(rival), { sessionId: session.id })

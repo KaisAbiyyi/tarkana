@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
+	import type { IconName } from '$lib/shared/constants/icons';
 	import { onMount, tick } from 'svelte';
 	import { getI18nContext } from '$lib/i18n/context';
 	import { formatDate, formatNumber, getTextDirection, type MessageKey } from '$lib/i18n';
@@ -18,15 +20,15 @@
 	const { locale, t } = getI18nContext();
 	const rtl = getTextDirection(locale) === 'rtl';
 
-	// Status is never carried by color alone: each kind also has its own symbol.
+	// Status is never carried by color alone: each kind also has its own shape.
 	type Mark = AccuracyTier | 'freeze' | 'freeze_pending';
-	const marks: Record<Mark, { symbol: string; label: MessageKey; class: string }> = {
-		high: { symbol: '★', label: 'calendar.high', class: 'bg-[var(--color-success)]' },
-		mid: { symbol: '◆', label: 'calendar.mid', class: 'bg-[var(--color-primary)]' },
-		low: { symbol: '●', label: 'calendar.low', class: 'bg-[var(--color-danger)]' },
-		freeze: { symbol: '❄\uFE0E', label: 'calendar.freeze', class: 'bg-[var(--color-info)]' },
+	const marks: Record<Mark, { icon: IconName; label: MessageKey; class: string }> = {
+		high: { icon: 'star', label: 'calendar.high', class: 'bg-[var(--color-success)]' },
+		mid: { icon: 'diamond', label: 'calendar.mid', class: 'bg-[var(--color-primary)]' },
+		low: { icon: 'dot', label: 'calendar.low', class: 'bg-[var(--color-danger)]' },
+		freeze: { icon: 'snowflake', label: 'calendar.freeze', class: 'bg-[var(--color-info)]' },
 		freeze_pending: {
-			symbol: '❄\uFE0E',
+			icon: 'snowflake',
 			label: 'calendar.freezePending',
 			class: 'bg-white border-dashed'
 		}
@@ -261,7 +263,7 @@
 												{formatNumber(locale, Number(date.slice(8)))}
 											</span>
 											{#if mark}
-												<span class="text-xs">{marks[mark].symbol}</span>
+												<Icon name={marks[mark].icon} class="text-sm" />
 											{/if}
 											{#if percent !== null}
 												<span class="text-[0.625rem] font-bold sm:text-xs">
@@ -293,7 +295,7 @@
 						aria-hidden="true"
 						class={`flex size-6 items-center justify-center border-2 border-[var(--color-border)] ${mark.class}`}
 					>
-						{mark.symbol}
+						<Icon name={mark.icon} />
 					</span>
 					{t(mark.label)}
 				</li>

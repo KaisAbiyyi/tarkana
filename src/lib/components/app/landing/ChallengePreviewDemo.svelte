@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import Badge from '$lib/components/primitives/Badge.svelte';
 	import Button from '$lib/components/primitives/Button.svelte';
 	import { onMount, tick } from 'svelte';
@@ -167,7 +168,7 @@
 				</div>
 			{:else if demoState === 'running'}
 				<p class="running-status">
-					<span aria-hidden="true">●</span>
+					<Icon name="dot" />
 					{t('demo.running')}
 				</p>
 			{:else}
@@ -175,9 +176,9 @@
 					<div class="result-copy">
 						<strong>
 							{#if demoState === 'correct'}
-								<span aria-hidden="true">✓</span> {t('result.correct')}
+								<Icon name="check" /> {t('result.correct')}
 							{:else if demoState === 'timeout'}
-								<span aria-hidden="true">◷</span> {t('demo.timeout')}
+								<Icon name="clock" /> {t('demo.timeout')}
 							{:else}
 								<span aria-hidden="true">×</span> {t('result.wrong')}
 							{/if}
@@ -390,7 +391,7 @@
 		font-weight: 700;
 	}
 
-	.running-status span {
+	.running-status :global(svg) {
 		color: var(--color-accent-strong);
 	}
 

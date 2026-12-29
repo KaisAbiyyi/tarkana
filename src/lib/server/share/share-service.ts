@@ -26,6 +26,7 @@ import { getOrSetDistinctId } from '$lib/server/analytics/distinct-id';
 import { createDailyStreakService } from '$lib/server/streak/daily-streak-service';
 import { createTranslator } from '$lib/i18n';
 import type { DailyShareDto } from '$lib/shared/types/share';
+import type { DailyShareTile } from '$lib/shared/constants/daily-share';
 import { buildDailyShareText, dailyNumber, dailyPercentile, dailyShareTiles } from './daily-share';
 
 export function toAnalyticsShareId(publicId: string): string {
@@ -51,6 +52,8 @@ export interface PublicShareResultDto {
 	logicRank: string;
 	completedAt: Date;
 	questions: PublicShareQuestionDto[];
+	/** The grid of an official daily: tile speeds only, never questions or answers. */
+	daily?: { number: number; tiles: DailyShareTile[] };
 }
 
 export interface CreateShareResult {
@@ -256,12 +259,16 @@ export function createShareService(
 			const displayName = share.displayName || 'Guest Solver';
 
 			let challengeDate: string | undefined;
+			let officialDate: string | undefined;
 			if (session.challengeType === 'daily') {
 				const attempt = await dailyRepository.findAttemptBySessionId(session.id);
 				if (attempt) {
 					const daily = await dailyRepository.findDailyChallengeById(attempt.dailyChallengeId);
 					if (daily) {
 						challengeDate = daily.challengeDate;
+						if (attempt.status === 'completed' && attempt.isOfficial) {
+							officialDate = daily.challengeDate;
+						}
 					}
 				}
 			}
@@ -298,7 +305,15 @@ export function createShareService(
 				averageTimeSeconds: session.averageTimeSeconds,
 				logicRank: session.rankAfter,
 				completedAt: session.completedAt ?? session.updatedAt,
-				questions: questionDtos
+				questions: questionDtos,
+				...(officialDate
+					? {
+							daily: {
+								number: dailyNumber(officialDate),
+								tiles: dailyShareTiles(questions, answers)
+							}
+						}
+					: {})
 			};
 		},
 

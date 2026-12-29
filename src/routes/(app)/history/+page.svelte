@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import type { PageData } from './$types';
 	import { resolveRoute } from '$app/paths';
 
@@ -330,7 +331,8 @@
 													<span
 														class="inline-block border border-[var(--color-border)] bg-[var(--color-accent)] px-2 py-0.5 text-xs font-black tracking-wider text-white uppercase"
 													>
-														✨ {labelAchievement(badge, locale)}
+														<Icon name="star" />
+														{labelAchievement(badge, locale)}
 													</span>
 												{/each}
 											</div>

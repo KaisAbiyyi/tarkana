@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import Badge from '$lib/components/primitives/Badge.svelte';
 	import SymbolGlyph from '$lib/components/challenge/SymbolGlyph.svelte';
 	import { formatSeconds, labelQuestionType } from '$lib/shared/presentation/format';
@@ -104,7 +105,7 @@
 			class="border-[3px] border-[var(--color-border)] bg-white p-8 text-center shadow-[var(--shadow-hard)]"
 		>
 			{#if activeFilter === 'missed'}
-				<div class="mb-3 text-4xl">🎉</div>
+				<div class="mb-3 text-4xl"><Icon name="star" /></div>
 				<h3 class="text-xl font-black">{t('result.noMissedQuestions')}</h3>
 			{:else}
 				<h3 class="text-xl font-black">{t('result.noCorrectQuestions')}</h3>
@@ -129,7 +130,8 @@
 					</Badge>
 					{#if isTimedOut}
 						<Badge tone="danger">
-							⏱️ {t('result.timedOut')}
+							<Icon name="stopwatch" />
+							{t('result.timedOut')}
 						</Badge>
 					{/if}
 					<Badge tone="accent">{labelQuestionType(item.questionType, locale)}</Badge>
@@ -192,9 +194,9 @@
 								class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border-2 border-current text-xs font-black"
 							>
 								{#if isCorrectChoice}
-									✓
+									<Icon name="check" />
 								{:else if isSelected && !isCorrectChoice}
-									✕
+									<Icon name="cross" />
 								{:else}
 									{letter}
 								{/if}

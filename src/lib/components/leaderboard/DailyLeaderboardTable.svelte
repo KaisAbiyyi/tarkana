@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import gsap from 'gsap';
 	import type {
 		DailyLeaderboardEntryDto,
@@ -44,7 +45,8 @@
 		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 			<div>
 				<p class="font-black text-amber-950">
-					🎯 {t('leaderboard.guestClaimPrompt', {
+					<Icon name="target" />
+					{t('leaderboard.guestClaimPrompt', {
 						position: guestHypotheticalEntry.hypotheticalPosition
 					})}
 				</p>

@@ -209,9 +209,5 @@
 		logicRank={result.rankAfter}
 		challengeType={result.challengeType ?? 'standard'}
 		challengeDate={result.challengeDate}
-		questions={result.review.map((q) => ({
-			orderIndex: q.orderIndex,
-			isCorrect: q.isCorrect
-		}))}
 	/>
 {/if}

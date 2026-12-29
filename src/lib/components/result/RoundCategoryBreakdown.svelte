@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import Button from '$lib/components/primitives/Button.svelte';
 	import Badge from '$lib/components/primitives/Badge.svelte';
 	import { formatSeconds, labelQuestionType } from '$lib/shared/presentation/format';
@@ -85,7 +86,8 @@
 				>
 					<div class="flex items-center justify-between">
 						<span class="text-xs font-black tracking-wider text-emerald-800 uppercase">
-							⭐ {t('result.strongestCategory')}
+							<Icon name="star" />
+							{t('result.strongestCategory')}
 						</span>
 						<Badge tone="success">{summary.strongestCategory.accuracy}%</Badge>
 					</div>
@@ -110,7 +112,8 @@
 				>
 					<div class="flex items-center justify-between">
 						<span class="text-xs font-black tracking-wider text-amber-800 uppercase">
-							🎯 {t('result.weakestCategory')}
+							<Icon name="target" />
+							{t('result.weakestCategory')}
 						</span>
 						<Badge tone="danger">{summary.weakestCategory.accuracy}%</Badge>
 					</div>
@@ -131,7 +134,8 @@
 					class="border-[3px] border-emerald-600 bg-emerald-50/50 p-4 shadow-[var(--shadow-hard-sm)]"
 				>
 					<span class="text-xs font-black tracking-wider text-emerald-800 uppercase">
-						🎉 {t('result.perfectRound')}
+						<Icon name="check" />
+						{t('result.perfectRound')}
 					</span>
 					<h3 class="mt-2 text-lg font-black text-emerald-950">
 						{t('result.perfectRoundAccuracy')}

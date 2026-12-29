@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import type { PageData } from './$types';
@@ -198,7 +199,7 @@
 					class="border-3 border-[var(--color-border)] bg-[var(--color-warning-subtle,#fef3c7)] p-4 shadow-[4px_4px_0_0_var(--color-border)]"
 				>
 					<div class="flex items-start gap-3">
-						<span class="text-2xl" aria-hidden="true">🔒</span>
+						<span class="text-2xl" aria-hidden="true"><Icon name="lock" /></span>
 						<div>
 							<h2
 								class="text-base font-black tracking-wide text-[var(--color-foreground)] uppercase"
@@ -331,7 +332,7 @@
 					>
 						<div class="flex items-center gap-4">
 							<span class="text-4xl" aria-hidden="true">
-								{outcome === 'win' ? '🏆' : outcome === 'loss' ? '⚔️' : '🤝'}
+								<Icon name={outcome === 'win' ? 'trophy' : outcome === 'loss' ? 'swords' : 'tie'} />
 							</span>
 							<div>
 								<h2 class="text-2xl font-black text-[var(--color-foreground)] uppercase">
@@ -413,7 +414,7 @@
 												}
 											)}
 										>
-											{q.isCorrect ? '✓' : '✕'}
+											<Icon name={q.isCorrect ? 'check' : 'cross'} />
 										</div>
 									{/each}
 								</div>
@@ -525,7 +526,7 @@
 															? 'bg-green-500 text-white'
 															: 'bg-red-500 text-white'}"
 													>
-														{item.creatorCorrect ? '✓' : '✕'}
+														<Icon name={item.creatorCorrect ? 'check' : 'cross'} />
 													</span>
 												</td>
 												{#if comp.userParticipant}
@@ -542,7 +543,7 @@
 																	? 'bg-green-500 text-white'
 																	: 'bg-red-500 text-white'}"
 															>
-																{item.participantCorrect ? '✓' : '✕'}
+																<Icon name={item.participantCorrect ? 'check' : 'cross'} />
 															</span>
 														{:else}
 															<span class="text-xs text-[var(--color-muted)]">—</span>
