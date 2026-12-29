@@ -48,14 +48,6 @@ export function createActiveChallengeService(
 				return { hasActive: false };
 			}
 
-			const MS_PER_HOUR = 60 * 60 * 1000;
-			const hoursSinceUpdate = (now().getTime() - session.updatedAt.getTime()) / MS_PER_HOUR;
-
-			if (hoursSinceUpdate > 24) {
-				await sessionRepository.abandonSession(session.id);
-				return { hasActive: false };
-			}
-
 			const [questions, answers] = await Promise.all([
 				sessionRepository.listSessionQuestions(session.id),
 				sessionRepository.listSessionAnswers(session.id, profile?.id)
@@ -63,6 +55,16 @@ export function createActiveChallengeService(
 
 			const answeredQuestionIds = new Set(answers.map((answer) => answer.sessionQuestionId));
 			const currentQuestion = questions.find((item) => !answeredQuestionIds.has(item.id));
+
+			const MS_PER_HOUR = 60 * 60 * 1000;
+			const hoursSinceUpdate = (now().getTime() - session.updatedAt.getTime()) / MS_PER_HOUR;
+
+			// A fully answered round only needs finishing, so it never expires.
+			const isFullyAnswered = questions.length > 0 && !currentQuestion;
+			if (!isFullyAnswered && hoursSinceUpdate > 24) {
+				await sessionRepository.abandonSession(session.id);
+				return { hasActive: false };
+			}
 
 			if (!currentQuestion) {
 				return {

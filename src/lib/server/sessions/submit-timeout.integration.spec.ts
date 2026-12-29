@@ -87,7 +87,7 @@ describe.skipIf(!dbUrl)('Timed-out questions against the database', () => {
 
 			expect(result).toMatchObject({ isCorrect: false, scoreEarned: 0 });
 			expect(result.isComplete).toBe(index === total - 1);
-			await expect(lateSubmit.submit(event, input)).rejects.toMatchObject({ status: 409 });
+			expect(await lateSubmit.submit(event, input)).toEqual(result);
 		}
 
 		const finished = await finish.finish(event, { sessionId });

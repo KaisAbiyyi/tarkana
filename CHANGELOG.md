@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A round no longer gets stuck when the reply to a submitted answer is lost: resubmitting returns the stored outcome, and a fully answered round is finished when the player returns to `/challenge` or `/daily`. Refs #116.
+
 ### Changed
 
 - Branded HTML templates for the confirm sign up and reset password emails, kept in `supabase/templates/`. They must be pasted into the Supabase dashboard after deployment. Refs #76.

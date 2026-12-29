@@ -11,6 +11,7 @@
 	import Button from '$lib/components/primitives/Button.svelte';
 	import Card from '$lib/components/primitives/Card.svelte';
 	import DailyCalendar from '$lib/components/daily/DailyCalendar.svelte';
+	import FinishPendingRound from '$lib/components/challenge/FinishPendingRound.svelte';
 
 	type Props = {
 		data: PageData;
@@ -135,6 +136,8 @@
 				<Button size="lg" class="mt-6 w-full" disabled={loading} onclick={handleStartDaily}>
 					{loading ? t('daily.preparing') : t('daily.start')}
 				</Button>
+			{:else if status.attemptStatus === 'in_progress' && data.unfinishedSessionId}
+				<FinishPendingRound sessionId={data.unfinishedSessionId} />
 			{:else if status.attemptStatus === 'in_progress'}
 				<h3 class="text-xl font-black">{t('daily.inProgressTitle')}</h3>
 				<p class="mt-2 text-sm text-[var(--color-muted)]">
