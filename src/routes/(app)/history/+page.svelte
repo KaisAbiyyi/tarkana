@@ -15,7 +15,8 @@
 		labelAchievement,
 		labelMode,
 		labelSessionType,
-		labelSessionStatus
+		labelSessionStatus,
+		appliedRatingChange
 	} from '$lib/shared/presentation/format';
 	import type { SessionListItemDto } from '$lib/shared/types/challenge';
 	import { getI18nContext } from '$lib/i18n/context';
@@ -303,6 +304,7 @@
 												>
 											</span>
 											{#if session.rankBefore !== 'Unranked' || session.rankAfter !== 'Unranked'}
+												{@const change = appliedRatingChange(session)}
 												<span class="flex items-center gap-1">
 													<span class="text-sm tracking-wider text-[var(--color-muted)] uppercase"
 														>{t('common.logicRating')}</span
@@ -312,13 +314,13 @@
 														<span class="text-sm opacity-50">→</span>
 														<span>{formatNumber(session.ratingAfter, locale)}</span>
 														<span
-															class="ml-1 text-base {session.ratingDelta > 0
+															class="ml-1 text-base {change > 0
 																? 'text-[var(--color-success-dark)]'
-																: session.ratingDelta < 0
+																: change < 0
 																	? 'text-[var(--color-danger-dark)]'
 																	: 'text-[var(--color-text)]'}"
 														>
-															({formatSignedNumber(session.ratingDelta, locale)})
+															({formatSignedNumber(change, locale)})
 														</span>
 													</span>
 												</span>

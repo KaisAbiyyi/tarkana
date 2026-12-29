@@ -76,7 +76,9 @@ for (const { creator, player, resume, submit } of CASES) {
 
 			const heading = page.locator('.live-main h2').first();
 			const choice = page.getByRole('radio').first();
-			await resumeRound(page, resume);
+			// Accepting opens the first question itself; only the reload below asks to resume.
+			await expect(choice).toBeVisible();
+			await expect(page.getByRole('dialog')).toBeHidden();
 			for (let index = 0; index < prompts.length; index++) {
 				if (index === 1) {
 					await page.reload();

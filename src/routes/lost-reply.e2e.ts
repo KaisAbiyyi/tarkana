@@ -58,6 +58,13 @@ test('a lost reply on a middle question is recovered by submitting again', async
 	await answer(page);
 	await expect(page.getByRole('alert')).toContainText('Submission failed');
 
+	// The answer may already be saved, so the choice cannot change before it is resent.
+	const other = page.getByRole('radio').nth(1);
+	await expect(other).toBeDisabled();
+	await page.keyboard.press('b');
+	await expect(other).not.toBeChecked();
+	await expect(page.getByRole('radio').first()).toBeChecked();
+
 	await page.getByRole('button', { name: 'Submit Answer' }).click();
 	await expect(page.getByText('Question 2', { exact: true })).toBeVisible();
 });

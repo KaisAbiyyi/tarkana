@@ -57,8 +57,8 @@ test('a memory duel shows the sequence to memorize, then hides it', async ({
 			expect(item).not.toHaveProperty('generatedSeed');
 		}
 
-		await page.getByRole('button', { name: 'Resume', exact: true }).click();
 		await expectReveal(page, questions[0].metadata);
+		await expect(page.getByRole('dialog')).toBeHidden();
 
 		// The next question, delivered by the submit endpoint, reveals its own sequence.
 		await page.getByRole('radio').first().click();

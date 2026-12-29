@@ -70,7 +70,8 @@ test.describe('Timed-out question', () => {
 		await page.locator('#answer-0').click();
 		await page.getByRole('button', { name: 'Submit answer', exact: true }).click();
 		await expect(alert).toContainText('Submission failed');
-		await answerCurrent(page);
+		// The choice stays locked, so the retry only resends it.
+		await page.getByRole('button', { name: 'Submit answer', exact: true }).click();
 
 		for (let index = 1; index < TOTAL_QUESTIONS - 1; index += 1) {
 			await answerCurrent(page);

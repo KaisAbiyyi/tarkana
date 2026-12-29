@@ -128,6 +128,10 @@ for (const locale of ['id', 'de', 'ar'] as const) {
 			await acceptButton.click();
 			const { data: attempt } = await (await accepted).json();
 
+			// A reload of a just-accepted duel still asks before resuming.
+			await expect(page.getByRole('radio').first()).toBeVisible();
+			await expect(page.getByRole('dialog')).toBeHidden();
+			await page.reload();
 			const resume = page
 				.getByRole('dialog')
 				.getByRole('button', { name: t('resume.continue'), exact: true });

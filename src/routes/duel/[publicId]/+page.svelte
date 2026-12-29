@@ -14,6 +14,7 @@
 	} from '$lib/shared/presentation/format';
 	import { getI18nContext } from '$lib/i18n/context';
 	import { analytics } from '$lib/client/analytics';
+	import { clearFreshDailyStart, markFreshDailyStart } from '$lib/client/fresh-daily-start';
 
 	type Props = {
 		data: PageData;
@@ -90,10 +91,15 @@
 			}
 
 			const sessionId = result.data.sessionId;
+			// A resumed attempt was not started just now, so it keeps the dialog.
+			if (result.data.status === 'started') markFreshDailyStart(sessionId);
 			await goto(`/challenge?session=${sessionId}`);
 		} catch {
 			acceptError = t('duelPage.acceptNetworkError');
 			accepting = false;
+		} finally {
+			// The arena reads the hint on mount; drop it if the navigation never got there.
+			clearFreshDailyStart();
 		}
 	}
 

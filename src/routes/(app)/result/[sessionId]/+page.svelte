@@ -8,6 +8,7 @@
 	import ResultSummary from '$lib/components/result/ResultSummary.svelte';
 	import ShareResultModal from '$lib/components/result/ShareResultModal.svelte';
 	import { getI18nContext } from '$lib/i18n/context';
+	import { appliedRatingChange } from '$lib/shared/presentation/format';
 	import { onMount } from 'svelte';
 	import { afterNavigate, goto, invalidate } from '$app/navigation';
 	import DailyStreakCelebration from '$lib/components/streak/DailyStreakCelebration.svelte';
@@ -179,7 +180,7 @@
 		correctAnswers={result.correctAnswers}
 		wrongAnswers={result.wrongAnswers}
 		averageTimeSeconds={result.averageTimeSeconds}
-		ratingDelta={result.ratingDelta}
+		ratingDelta={appliedRatingChange(result)}
 		rankBefore={result.rankBefore}
 		rankAfter={result.rankAfter}
 		rankPromoted={result.rankPromoted}

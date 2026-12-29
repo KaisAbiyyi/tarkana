@@ -349,7 +349,8 @@
 					<div
 						class="border-2 border-[var(--color-border)] bg-[var(--color-paper)] px-3 py-1.5 text-right"
 					>
-						<span class="text-[10px] font-black text-[var(--color-muted)] uppercase">Resets In</span
+						<span class="text-[10px] font-black text-[var(--color-muted)] uppercase"
+							>{t('leaderboard.weeklyResetIn')}</span
 						>
 						<p class="font-mono text-base font-black text-[var(--color-text)]">
 							{formatCountdown(secondsLeft)}
@@ -362,7 +363,7 @@
 						for="daily-date-picker"
 						class="text-xs font-black text-[var(--color-muted)] uppercase"
 					>
-						Date (UTC):
+						{t('leaderboard.dateUtc')}
 					</label>
 					<input
 						id="daily-date-picker"
