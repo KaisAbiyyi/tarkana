@@ -8,9 +8,6 @@ import * as messages from '$lib/i18n/messages';
 const EMOJI =
 	/(?![\u00a9\u00ae\u2122])\p{Extended_Pictographic}|[\ufe0f\u20e3\u{1f1e6}-\u{1f1ff}\u2b1b\u2b1c\u2713\u2715\u2717\u2605\u2606\u25c6\u25cf\u25f7]/u;
 
-// Owned by the auth rework; remove this entry once its checkmarks are drawn.
-const PENDING = ['lib/components/auth/AuthShell.svelte'];
-
 const root = join(process.cwd(), 'src');
 
 describe('no emoji', () => {
@@ -19,7 +16,6 @@ describe('no emoji', () => {
 			.filter((entry) => entry.isFile() && /\.(ts|js|svelte|css|html|json)$/.test(entry.name))
 			.map((entry) => join(entry.parentPath, entry.name))
 			.map((path) => [relative(root, path).replaceAll('\\', '/'), readFileSync(path, 'utf8')])
-			.filter(([path]) => !PENDING.includes(path))
 			.flatMap(([path, content]) =>
 				content
 					.split('\n')

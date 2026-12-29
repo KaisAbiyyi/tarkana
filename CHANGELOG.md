@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Password recovery on the web (forgot-password and new-password pages) and an `/auth/confirm` page for emailed token-hash and PKCE links. Dashboard setup: `docs/AUTH-EMAIL-SETUP.md`. Resetting a password signs out the account's other sessions, including Android. Refs #76.
 - Daily share grid: an official daily's share dialog draws a spoiler-free grid (fast, slower, missed; told apart by shape as well as colour) and copies the daily number, score, streak, today's percentile for ranked players and the share link, built server-side by `POST /api/share/daily-text`. The share card image shows the same grid, and native share attaches the card where the browser can share files. Refs #69.
 - Database access rules are tracked in migrations (`drizzle/0015_access_rules.sql`), with a read-only comparison query and rollback notes. Not applied to production automatically.
 - P1: Daily streak web UI: header flame indicator, dashboard Daily Challenge card with UTC reset countdown, and streak feedback on the daily result (additive `dailyStreak` field on the finish result).
@@ -28,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Email signup no longer reveals whether an address is already registered, no longer records `signup_completed` for a repeated signup, sends `emailRedirectTo`, and keeps `claimSession` when the form is submitted. Signup and recovery emails are rate limited. Refs #76.
 - Share and duel card images now draw their text on Vercel, which has no system fonts: the renderer ships DejaVu Sans Bold and loads only that. Refs #69.
 - The production migration runner now fails when migrations are requested without a
   database connection string, instead of reporting success. It reports the recorded

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import PublicShell from '$lib/components/app/PublicShell.svelte';
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import { getI18nContext } from '$lib/i18n/context';
 
 	type Props = {
@@ -26,7 +27,7 @@
 					<div
 						class="flex h-10 w-10 shrink-0 items-center justify-center border-[3px] border-[var(--color-border)] bg-[var(--color-primary)] text-xl shadow-[var(--shadow-small)]"
 					>
-						✓
+						<Icon name="check" />
 					</div>
 					{t('auth.shortRounds')}
 				</li>
@@ -34,7 +35,7 @@
 					<div
 						class="flex h-10 w-10 shrink-0 items-center justify-center border-[3px] border-[var(--color-border)] bg-[var(--color-accent)] text-xl shadow-[var(--shadow-small)]"
 					>
-						✓
+						<Icon name="check" />
 					</div>
 					{t('auth.savedResults')}
 				</li>
@@ -42,7 +43,7 @@
 					<div
 						class="flex h-10 w-10 shrink-0 items-center justify-center border-[3px] border-[var(--color-border)] bg-[var(--color-lime)] text-xl shadow-[var(--shadow-small)]"
 					>
-						✓
+						<Icon name="check" />
 					</div>
 					{t('auth.performanceRating')}
 				</li>
@@ -50,7 +51,7 @@
 					<div
 						class="flex h-10 w-10 shrink-0 items-center justify-center border-[3px] border-[var(--color-border)] bg-[var(--color-info)] text-xl shadow-[var(--shadow-small)]"
 					>
-						✓
+						<Icon name="check" />
 					</div>
 					{t('auth.reviewProgress')}
 				</li>
