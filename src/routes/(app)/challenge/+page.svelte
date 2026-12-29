@@ -32,6 +32,7 @@
 	import QuestionPanel from '$lib/components/challenge/QuestionPanel.svelte';
 	import SessionMomentum from '$lib/components/challenge/SessionMomentum.svelte';
 	import ResumeSessionDialog from '$lib/components/challenge/ResumeSessionDialog.svelte';
+	import FinishPendingRound from '$lib/components/challenge/FinishPendingRound.svelte';
 
 	type ActiveQuestionDto = {
 		sessionQuestionId: string;
@@ -467,7 +468,9 @@
 {/snippet}
 
 <section class="challenge-page">
-	{#if !currentQuestion}
+	{#if !currentQuestion && activeChallenge?.isComplete && activeChallenge.sessionId}
+		<FinishPendingRound sessionId={activeChallenge.sessionId} />
+	{:else if !currentQuestion}
 		<div bind:this={preparationElement} class="preparation">
 			<header class="prep-header prep-enter">
 				<div>

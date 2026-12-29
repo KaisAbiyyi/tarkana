@@ -153,6 +153,9 @@ export function createSessionRepositoryFake(
 			return created;
 		},
 		async addAnswer(newAnswer: NewSessionAnswer) {
+			if (answers.some((item) => item.sessionQuestionId === newAnswer.sessionQuestionId)) {
+				return null;
+			}
 			const answer = createSessionAnswer(newAnswer);
 			answers.push(answer);
 			return answer;

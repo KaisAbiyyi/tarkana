@@ -51,7 +51,8 @@ import type { ChallengeType, QuestionType } from '$lib/shared/constants/challeng
 export type SessionRepository = {
 	createSession(session: NewChallengeSession): Promise<ChallengeSession>;
 	addQuestions(questions: NewSessionQuestion[]): Promise<SessionQuestion[]>;
-	addAnswer(answer: NewSessionAnswer): Promise<SessionAnswer>;
+	/** Returns null, writing nothing, when the question already has an answer. */
+	addAnswer(answer: NewSessionAnswer): Promise<SessionAnswer | null>;
 	listActiveCategories(): Promise<Category[]>;
 	listActiveQuestionRules(): Promise<QuestionRule[]>;
 	findActiveConfig(
@@ -181,9 +182,12 @@ export function createSessionRepository(database: Database = getDb()): SessionRe
 		},
 
 		async addAnswer(answer) {
-			const [createdAnswer] = await database.insert(sessionAnswers).values(answer).returning();
-			if (!createdAnswer) throw new Error('Could not create answer');
-			return createdAnswer;
+			const [createdAnswer] = await database
+				.insert(sessionAnswers)
+				.values(answer)
+				.onConflictDoNothing({ target: sessionAnswers.sessionQuestionId })
+				.returning();
+			return createdAnswer ?? null;
 		},
 
 		async listActiveCategories() {

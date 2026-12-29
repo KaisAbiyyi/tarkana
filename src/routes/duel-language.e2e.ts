@@ -90,7 +90,10 @@ for (const { creator, player, resume, submit } of CASES) {
 				}
 				await expect(choice).toBeEnabled({ timeout: 10_000 });
 				await choice.click();
+				// The next pass may reload: let the answer reach the server first.
+				const answered = page.waitForResponse('**/api/challenge/submit');
 				await page.getByRole('button', { name: submit }).click();
+				expect((await answered).ok()).toBe(true);
 			}
 
 			await expect(

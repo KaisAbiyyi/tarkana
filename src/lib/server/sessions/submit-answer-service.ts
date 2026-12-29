@@ -80,16 +80,43 @@ export function createSubmitAnswerService(
 				sessionRepository.listSessionAnswers(input.sessionId, profile?.id)
 			]);
 
-			if (session.status !== 'in_progress') throw conflict('Challenge session is not in progress');
+			// The parallel reads can straddle a racing insert, so either of them may see it first.
+			const storedAnswer =
+				existingAnswer ??
+				answers.find((answer) => answer.sessionQuestionId === input.sessionQuestionId);
+			// A resubmit of a saved answer means its reply was lost: it stays readable after the
+			// round is finished.
+			const isReplayable = session.status === 'completed' && Boolean(storedAnswer);
+			if (session.status !== 'in_progress' && !isReplayable) {
+				throw conflict('Challenge session is not in progress');
+			}
 			if (!question || question.sessionId !== session.id) {
 				throw forbidden('Question does not belong to this session');
 			}
+
+			const nextQuestion = questions.find((item) => item.orderIndex === question.orderIndex + 1);
+			const toResult = (answer: {
+				isCorrect: boolean;
+				scoreEarned: number;
+			}): SubmitAnswerResult => ({
+				isCorrect: answer.isCorrect,
+				scoreEarned: answer.scoreEarned,
+				isComplete: !nextQuestion,
+				nextQuestion: nextQuestion
+					? presentSessionQuestion(
+							toActiveQuestionDto(nextQuestion),
+							session.challengeType,
+							event.locals.locale
+						)
+					: null
+			});
+
+			if (storedAnswer) return toResult(storedAnswer);
+
 			const selectedAnswer = input.selectedAnswer?.trim() ?? null;
 			if (selectedAnswer !== null && !question.choices.includes(selectedAnswer)) {
 				throw badRequest('Selected answer is not one of the question choices');
 			}
-
-			if (existingAnswer) throw conflict('Question is already answered');
 
 			const answeredQuestionIds = new Set(answers.map((answer) => answer.sessionQuestionId));
 			const currentQuestion = questions.find((item) => !answeredQuestionIds.has(item.id));
@@ -125,7 +152,7 @@ export function createSubmitAnswerService(
 				timeLimitSeconds: question.timeLimitSeconds
 			});
 
-			await Promise.all([
+			const [createdAnswer] = await Promise.all([
 				sessionRepository.addAnswer({
 					sessionQuestionId: question.id,
 					userId: profile?.id ?? null,
@@ -137,7 +164,12 @@ export function createSubmitAnswerService(
 				sessionRepository.touchSessionUpdatedAt(session.id)
 			]);
 
-			const nextQuestion = questions.find((item) => item.orderIndex === question.orderIndex + 1);
+			if (!createdAnswer) {
+				// Another request saved this answer first: report what it stored.
+				const winner = await sessionRepository.findAnswerForQuestion(question.id, profile?.id);
+				if (!winner) throw conflict('Question is already answered');
+				return toResult(winner);
+			}
 
 			try {
 				const distinctId = getOrSetDistinctId(event);
@@ -159,18 +191,7 @@ export function createSubmitAnswerService(
 				/* ignore */
 			}
 
-			return {
-				isCorrect,
-				scoreEarned,
-				isComplete: !nextQuestion,
-				nextQuestion: nextQuestion
-					? presentSessionQuestion(
-							toActiveQuestionDto(nextQuestion),
-							session.challengeType,
-							event.locals.locale
-						)
-					: null
-			};
+			return toResult({ isCorrect, scoreEarned });
 		}
 	};
 }
