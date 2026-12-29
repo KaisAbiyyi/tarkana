@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import { onDestroy } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import { gsap } from 'gsap';
@@ -138,7 +139,7 @@
 	</dl>
 
 	<div class="verified-score">
-		<span aria-hidden="true">✓</span>
+		<Icon name="check" />
 		<div>
 			<strong>{t('prep.verifiedScore')}</strong>
 			<p>{t('prep.verifiedBody')}</p>
@@ -295,7 +296,8 @@
 		gap: 0.65rem;
 	}
 
-	.verified-score > span {
+	.verified-score > :global(svg) {
+		padding: 0.25rem;
 		display: grid;
 		width: 1.6rem;
 		height: 1.6rem;

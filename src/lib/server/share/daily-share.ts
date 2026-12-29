@@ -1,8 +1,6 @@
 import {
 	DAILY_NUMBER_EPOCH,
 	DAILY_SHARE_FAST_RATIO,
-	DAILY_SHARE_TILES,
-	DAILY_SHARE_TILES_PER_ROW,
 	type DailyShareTile
 } from '$lib/shared/constants/daily-share';
 import { toUtcDayNumber } from '$lib/server/streak/daily-streak';
@@ -59,22 +57,11 @@ export function buildDailyShareText(
 	const headline = [
 		t('share.grid.header', { number: input.number }),
 		`${correct}/${input.tiles.length}`,
-		...(input.streak > 0 ? [`🔥${input.streak}`] : [])
+		...(input.streak > 0 ? [t('share.grid.streak', { streak: input.streak })] : [])
 	].join(' · ');
-
-	const rows: string[] = [];
-	for (let i = 0; i < input.tiles.length; i += DAILY_SHARE_TILES_PER_ROW) {
-		rows.push(
-			input.tiles
-				.slice(i, i + DAILY_SHARE_TILES_PER_ROW)
-				.map((tile) => DAILY_SHARE_TILES[tile])
-				.join('')
-		);
-	}
 
 	return [
 		headline,
-		...rows,
 		...(input.percentile === null
 			? []
 			: [t('share.grid.percentile', { percent: input.percentile })]),

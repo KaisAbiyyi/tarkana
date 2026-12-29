@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
+	import type { IconName } from '$lib/shared/constants/icons';
 	import { createArenaLabels } from '$lib/shared/presentation/arena-labels';
 	import { getI18nContext } from '$lib/i18n/context';
 
@@ -13,26 +15,26 @@
 	const { locale } = getI18nContext();
 	const ARENA_LABELS = createArenaLabels(locale);
 
-	const content: Record<FeedbackStatus, { title: string; message: string; icon: string }> = {
+	const content: Record<FeedbackStatus, { title: string; message: string; icon: IconName }> = {
 		correct: {
 			title: ARENA_LABELS.correctTitle,
 			message: ARENA_LABELS.correctMessage,
-			icon: '✓'
+			icon: 'check'
 		},
 		incorrect: {
 			title: ARENA_LABELS.incorrectTitle,
 			message: ARENA_LABELS.incorrectMessage,
-			icon: '✕'
+			icon: 'cross'
 		},
 		timeout: {
 			title: ARENA_LABELS.timeoutTitle,
 			message: ARENA_LABELS.timeoutMessage,
-			icon: '◷'
+			icon: 'clock'
 		},
 		complete: {
 			title: ARENA_LABELS.completeTitle,
 			message: ARENA_LABELS.completeMessage,
-			icon: '★'
+			icon: 'star'
 		}
 	};
 
@@ -66,7 +68,7 @@
 			class="feedback-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[var(--color-border)] bg-white text-2xl font-black"
 			aria-hidden="true"
 		>
-			{current.icon}
+			<Icon name={current.icon} />
 		</span>
 		<div>
 			<p class="text-xl font-black">{current.title}</p>

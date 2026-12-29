@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/primitives/Icon.svelte';
 	import type { ActionData, PageData } from './$types';
 	import Card from '$lib/components/primitives/Card.svelte';
 	import StatTile from '$lib/components/dashboard/StatTile.svelte';
@@ -118,7 +119,8 @@
 
 		{#if form?.error}
 			<div class="mt-6 border-2 border-red-600 bg-red-50 p-4 font-bold text-red-800">
-				⚠️ {form.error}
+				<Icon name="alert" />
+				{form.error}
 			</div>
 		{/if}
 
@@ -151,9 +153,11 @@
 						<div class="text-xs font-black text-gray-600 uppercase">Structural Schema</div>
 						<div class="mt-1 font-bold">
 							{#if form.diagnostic.structural.valid}
-								<span class="text-green-700">✓ Valid Schema</span>
+								<span class="text-green-700"><Icon name="check" /> Valid Schema</span>
 							{:else}
-								<span class="text-red-700">✗ {form.diagnostic.structural.errors.join(', ')}</span>
+								<span class="text-red-700"
+									><Icon name="cross" /> {form.diagnostic.structural.errors.join(', ')}</span
+								>
 							{/if}
 						</div>
 					</div>
@@ -162,9 +166,11 @@
 						<div class="text-xs font-black text-gray-600 uppercase">Semantic Invariant</div>
 						<div class="mt-1 font-bold">
 							{#if form.diagnostic.semantic.valid}
-								<span class="text-green-700">✓ Invariants Hold</span>
+								<span class="text-green-700"><Icon name="check" /> Invariants Hold</span>
 							{:else}
-								<span class="text-red-700">✗ {form.diagnostic.semantic.reason}</span>
+								<span class="text-red-700"
+									><Icon name="cross" /> {form.diagnostic.semantic.reason}</span
+								>
 							{/if}
 						</div>
 					</div>
@@ -173,9 +179,9 @@
 						<div class="text-xs font-black text-gray-600 uppercase">Choices Uniqueness</div>
 						<div class="mt-1 font-bold">
 							{#if form.diagnostic.choices.unique && form.diagnostic.choices.unambiguous}
-								<span class="text-green-700">✓ Unique & Unambiguous</span>
+								<span class="text-green-700"><Icon name="check" /> Unique & Unambiguous</span>
 							{:else}
-								<span class="text-red-700">✗ Choice Anomaly</span>
+								<span class="text-red-700"><Icon name="cross" /> Choice Anomaly</span>
 							{/if}
 						</div>
 					</div>
@@ -184,9 +190,9 @@
 						<div class="text-xs font-black text-gray-600 uppercase">Deterministic Replay</div>
 						<div class="mt-1 font-bold">
 							{#if form.diagnostic.replay.deterministic}
-								<span class="text-green-700">✓ 100% Deterministic</span>
+								<span class="text-green-700"><Icon name="check" /> 100% Deterministic</span>
 							{:else}
-								<span class="text-red-700">✗ Replay Mismatch</span>
+								<span class="text-red-700"><Icon name="cross" /> Replay Mismatch</span>
 							{/if}
 						</div>
 					</div>
@@ -235,10 +241,10 @@
 		<div
 			class="mb-4 border-2 border-[var(--color-border)] bg-blue-50 p-4 text-xs font-bold text-blue-900"
 		>
-			ℹ️ <strong>Bounded Live Smoke Sample</strong>: Evaluates exactly 1 isolated sample per active
-			rule on page load. For high-volume statistical verification across 10,000+ pseudorandom seeds,
-			full difficulty coverage, choice uniqueness, and deterministic reconstruction, execute the
-			offline benchmark CLI suite (<code>npm run benchmark</code>).
+			<Icon name="info" /> <strong>Bounded Live Smoke Sample</strong>: Evaluates exactly 1 isolated
+			sample per active rule on page load. For high-volume statistical verification across 10,000+
+			pseudorandom seeds, full difficulty coverage, choice uniqueness, and deterministic
+			reconstruction, execute the offline benchmark CLI suite (<code>npm run benchmark</code>).
 		</div>
 
 		<div class="overflow-x-auto border-2 border-[var(--color-border)]">

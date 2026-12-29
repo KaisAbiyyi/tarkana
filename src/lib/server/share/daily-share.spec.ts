@@ -71,20 +71,20 @@ describe('buildDailyShareText', () => {
 	];
 	const input = { number: 94, tiles, streak: 5, percentile: 12, shareUrl: 'https://x/share/shr_a' };
 
-	it('builds the headline, two rows of five, the percentile and the link', () => {
+	it('builds the headline, the percentile and the link, with no grid', () => {
 		expect(buildDailyShareText(createTranslator('id'), input)).toBe(
-			'Tarkana Daily #94 · 8/10 · 🔥5\n🟩🟩🟨⬛🟩\n🟨🟩⬛🟩🟩\nTop 12% hari ini\nhttps://x/share/shr_a'
+			'Tarkana Daily #94 · 8/10 · Streak 5\nTop 12% hari ini\nhttps://x/share/shr_a'
 		);
 		expect(buildDailyShareText(createTranslator('en'), input)).toContain('Top 12% so far today');
 	});
 
-	it('omits the flame without a streak and the line without a percentile', () => {
+	it('omits the streak and the percentile line when there is none', () => {
 		const text = buildDailyShareText(createTranslator('en'), {
 			...input,
 			streak: 0,
 			percentile: null
 		});
-		expect(text).toBe('Tarkana Daily #94 · 8/10\n🟩🟩🟨⬛🟩\n🟨🟩⬛🟩🟩\nhttps://x/share/shr_a');
+		expect(text).toBe('Tarkana Daily #94 · 8/10\nhttps://x/share/shr_a');
 	});
 
 	it('fills every placeholder in every language', () => {
